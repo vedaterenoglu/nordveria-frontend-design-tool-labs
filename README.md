@@ -1,19 +1,17 @@
 # Design contract tool
 
+[![CI](https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22-informational.svg)](https://nodejs.org/)
+
 Visual, lockable UI contracts for Nuxt UI projects.
 
-A human chooses a project's interface values on a two-panel dashboard — palette, typography,
-spacing rhythm, density, corners, motion, and shell composition — sees the real application update
-live, and locks the result. The tool then generates deterministic tokens, a Nuxt UI configuration
-fragment, and agent-readable rules, and enforces them with `sp-design check` in `validate:all`.
+Choose a project's palette, typography, spacing, density, corners, motion, shell, effects, and
+navigation on a two-panel dashboard, see the real app update live, then lock the choices. The tool
+generates deterministic CSS, a Nuxt UI config fragment, effect and component styles, and
+agent-readable rules, and `sp-design check` enforces them in `validate:all`.
 
-The dashboard never accepts free text: every control is a radio, checkbox, or slider.
-
-## Status
-
-All five implementation steps are complete: contract core, Nuxt UI adapter, CLI and dashboard,
-dev-only preview bridge with an end-to-end Playwright proof, and packaging, docs, and release
-automation. See the plan at `plans/20261208-150239-nordveria-design-contract-tool.md`.
+Every control is a radio, checkbox, or slider — there is no field to type a colour or a value.
 
 ## Quick start
 
@@ -21,36 +19,27 @@ automation. See the plan at `plans/20261208-150239-nordveria-design-contract-too
 pnpm add -D @sp-labs/design-cli @sp-labs/design-nuxt-preview
 pnpm exec sp-design init
 pnpm exec sp-design design --preview http://localhost:4170
-```
-
-Review, lock, and then:
-
-```sh
+# review and lock the contract in the dashboard
+pnpm exec sp-design build
 pnpm exec sp-design check
 ```
 
-Full instructions: [docs/quickstart.md](docs/quickstart.md).
+The dashboard binds to `127.0.0.1:4317`; the preview bridge is dev-only.
 
 ## Packages
 
 | Package | Role |
 | --- | --- |
 | `@sp-labs/design-core` | Contract schema, presets, canonical hash, generators, locks, preview protocol. |
-| `@sp-labs/design-adapter-nuxt-ui` | Nuxt UI 4 token, config, and documentation generation. |
+| `@sp-labs/design-adapter-nuxt-ui` | Nuxt UI 4 token, config, design-doc, effect, and component generation. |
 | `@sp-labs/design-cli` | `sp-design` commands and the loopback dashboard server. |
-| `@sp-labs/design-nuxt-preview` | Dev-only Nuxt module for live preview. |
-| `@sp-labs/design-dashboard` | Private Vite + Vue dashboard, bundled into the CLI. |
-
-## Development
-
-```sh
-pnpm install
-pnpm validate:all      # lint, typecheck, test, build, e2e, pack-test
-```
-
-`pnpm e2e` needs Google Chrome and starts the fixture app and dashboard itself.
+| `@sp-labs/design-nuxt-preview` | Dev-only Nuxt module for the live preview. |
 
 ## Documentation
+
+The full README, installation details, CLI reference, contract format, generated artifacts, hooks,
+package layout, development workflow, and contributing guidance live in
+**[docs/README.md](docs/README.md)**.
 
 - [Quickstart](docs/quickstart.md)
 - [Contract reference](docs/contract-reference.md)
@@ -58,19 +47,16 @@ pnpm validate:all      # lint, typecheck, test, build, e2e, pack-test
 - [Architecture](docs/architecture.md)
 - [End-to-end proof](e2e/docs/e2e.md)
 
-## Release
+## Development
 
 ```sh
-pnpm changeset
-pnpm version-packages
-git add -A && git commit -m "Release vX.Y.Z"
-git tag vX.Y.Z && git push origin main vX.Y.Z
+pnpm install
+pnpm validate:all   # lint, typecheck, test, build, e2e, pack-test
 ```
 
-The `Release` workflow publishes the four public packages from the tag with
-`pnpm -r publish --access public --no-git-checks --provenance`, in dependency order. It requires an
-`NPM_TOKEN` repository secret and the job's `id-token: write` permission for provenance.
+`pnpm e2e` needs Google Chrome and starts the fixture app and dashboard itself. Releases are
+tag-driven; see the full README and `.github/workflows/release.yml`.
 
 ## License
 
-MIT
+MIT © 2026 ScalePath Labs. See [LICENSE](LICENSE).
