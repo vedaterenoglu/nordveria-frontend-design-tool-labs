@@ -55,7 +55,7 @@ versioned in the repository and never edited by hand while the dashboard is open
 
 | Category | Ids | Slider steps |
 | --- | --- | --- |
-| `palette` | `forest-slate`, `harbor-blue`, `studio-amber` | none |
+| `palette` | `forest-slate`, `harbor-blue`, `studio-amber`, `violet`, `royal-purple`, `plum`, `mauve` | none |
 | `typography` | `public-sans`, `editorial-pair`, `grotesk-pair` | none |
 | `spacing` | `four-point-airy`, `four-point-comfortable`, `four-point-dense` | 4 |
 | `density` | `compact`, `regular`, `relaxed` | none |
@@ -89,6 +89,11 @@ in every framework:
 
 Only `spacing` and `radius` accept a `step`. A step on any other category is rejected with
 `PRESET_STEP_UNSUPPORTED`; an out-of-range step is rejected with `PRESET_STEP_OUT_OF_RANGE`.
+
+Palette families map to the Nuxt UI colour families: `forest-slate` green/slate, `harbor-blue`
+blue/slate, `studio-amber` amber/stone, `violet` violet/zinc, `royal-purple` purple/gray,
+`plum` fuchsia/stone, and `mauve` purple/stone. The generated CSS overrides every shade, so the
+family names only select the semantic base.
 
 ## Lock semantics
 

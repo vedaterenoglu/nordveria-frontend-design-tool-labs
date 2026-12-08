@@ -11,9 +11,11 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
 5. The effects choices reach the app: the diagonal surface changes the wrapper's computed
    background, hover lifts the primary button, the section animates with `sp-fade-up`, and the
    spotlight updates `--sp-pointer-x` on the card.
-6. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`,
+6. Selecting the `violet` palette updates the computed light primary to `#7C3AED` and the dark
+   primary to `#A78BFA`, and the lock flow regenerates the artifacts with that palette.
+7. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`,
    and `sp-design check` exits 0.
-7. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+8. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
 
 The test restores the fixture's committed contract and artifacts afterwards.
 

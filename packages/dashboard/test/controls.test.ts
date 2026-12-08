@@ -49,6 +49,44 @@ describe('control panel', () => {
     expect(editor.state.dirty).toBe(true)
   })
 
+  it('offers seven palettes with previews from their scales', () => {
+    const { wrapper } = mountPanel()
+    const palette = wrapper
+      .findAll('fieldset')
+      .find((field) => field.find('legend').text() === 'Palette')
+    expect(palette).toBeDefined()
+    if (!palette) {
+      return
+    }
+
+    expect(palette.findAll('input[name="palette"]')).toHaveLength(7)
+    const labels = palette.findAll('.option-label').map((label) => label.text())
+    expect(labels).toEqual([
+      'Forest Slate',
+      'Harbor Blue',
+      'Studio Amber',
+      'Violet',
+      'Royal Purple',
+      'Plum',
+      'Mauve'
+    ])
+
+    const violet = palette
+      .findAll('label.option')
+      .find((label) => label.find('input').attributes('value') === 'violet')
+    const styles = violet?.findAll('.swatch').map((swatch) => swatch.attributes('style') ?? '')
+    const styleText = styles?.join(' ') ?? ''
+    expect(styleText).toMatch(/#8b5cf6|139, 92, 246/)
+    expect(styleText).toMatch(/#e4e4e7|228, 228, 231/)
+  })
+
+  it('selecting a purple palette updates the summary', async () => {
+    const { editor, wrapper } = mountPanel()
+    await wrapper.find('input[name="palette"][value="violet"]').setValue()
+    expect(editor.state.contract.choices.palette.id).toBe('violet')
+    expect(wrapper.find('p.summary').text()).toContain('Violet palette')
+  })
+
   it('moving the spacing slider changes the spacing step', async () => {
     const { editor, wrapper } = mountPanel()
     const slider = wrapper.find('input[aria-label="Spacing scale"]')

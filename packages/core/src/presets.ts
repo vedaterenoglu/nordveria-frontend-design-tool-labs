@@ -193,6 +193,92 @@ const amber: ShadeScale = {
   '950': '#451a03'
 }
 
+
+const zinc: ShadeScale = {
+  '50': '#fafafa',
+  '100': '#f4f4f5',
+  '200': '#e4e4e7',
+  '300': '#d4d4d8',
+  '400': '#a1a1aa',
+  '500': '#71717a',
+  '600': '#52525b',
+  '700': '#3f3f46',
+  '800': '#27272a',
+  '900': '#18181b',
+  '950': '#09090b'
+}
+
+const gray: ShadeScale = {
+  '50': '#f9fafb',
+  '100': '#f3f4f6',
+  '200': '#e5e7eb',
+  '300': '#d1d5db',
+  '400': '#9ca3af',
+  '500': '#6b7280',
+  '600': '#4b5563',
+  '700': '#374151',
+  '800': '#1f2937',
+  '900': '#111827',
+  '950': '#030712'
+}
+
+
+const violet: ShadeScale = {
+  '50': '#f5f3ff',
+  '100': '#ede9fe',
+  '200': '#ddd6fe',
+  '300': '#c4b5fd',
+  '400': '#a78bfa',
+  '500': '#8b5cf6',
+  '600': '#7c3aed',
+  '700': '#6d28d9',
+  '800': '#5b21b6',
+  '900': '#4c1d95',
+  '950': '#2e1065'
+}
+
+const royalPurple: ShadeScale = {
+  '50': '#faf5ff',
+  '100': '#f3e8ff',
+  '200': '#e9d5ff',
+  '300': '#d8b4fe',
+  '400': '#c084fc',
+  '500': '#a855f7',
+  '600': '#9333ea',
+  '700': '#7e22ce',
+  '800': '#6b21a8',
+  '900': '#581c87',
+  '950': '#3b0764'
+}
+
+const plum: ShadeScale = {
+  '50': '#fdf4ff',
+  '100': '#fae8ff',
+  '200': '#f3d4fe',
+  '300': '#e9b8fc',
+  '400': '#d8b4fe',
+  '500': '#a855f7',
+  '600': '#7e22ce',
+  '700': '#581c87',
+  '800': '#4a1d6f',
+  '900': '#3b0a5c',
+  '950': '#2a0845'
+}
+
+const mauve: ShadeScale = {
+  '50': '#f8f6fa',
+  '100': '#f0ebf4',
+  '200': '#e2d8e9',
+  '300': '#cfc0da',
+  '400': '#c7b3d6',
+  '500': '#9c7fb0',
+  '600': '#7a5c8e',
+  '700': '#5f436f',
+  '800': '#4a3457',
+  '900': '#392842',
+  '950': '#241a2b'
+}
+
 export const palettePresets: readonly PalettePreset[] = [
   {
     id: 'forest-slate',
@@ -261,6 +347,98 @@ export const palettePresets: readonly PalettePreset[] = [
       text: '#fafaf9',
       textMuted: '#a8a29e',
       border: '#292524'
+    }
+  },
+  {
+    id: 'violet',
+    label: 'Violet',
+    summary: 'A vivid cool violet on zinc neutrals for modern product interfaces.',
+    family: 'violet',
+    neutralFamily: 'zinc',
+    primary: violet,
+    neutral: zinc,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#fafafa',
+      text: '#18181b',
+      textMuted: '#52525b',
+      border: '#e4e4e7'
+    },
+    dark: {
+      bg: '#09090b',
+      bgMuted: '#18181b',
+      text: '#fafafa',
+      textMuted: '#a1a1aa',
+      border: '#27272a'
+    }
+  },
+  {
+    id: 'royal-purple',
+    label: 'Royal Purple',
+    summary: 'A saturated magenta-leaning purple on cool gray neutrals for bolder brands.',
+    family: 'purple',
+    neutralFamily: 'gray',
+    primary: royalPurple,
+    neutral: gray,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f9fafb',
+      text: '#111827',
+      textMuted: '#4b5563',
+      border: '#e5e7eb'
+    },
+    dark: {
+      bg: '#030712',
+      bgMuted: '#111827',
+      text: '#f9fafb',
+      textMuted: '#9ca3af',
+      border: '#1f2937'
+    }
+  },
+  {
+    id: 'plum',
+    label: 'Plum',
+    summary: 'A deep, warm plum purple on stone neutrals for editorial and premium sites.',
+    family: 'fuchsia',
+    neutralFamily: 'stone',
+    primary: plum,
+    neutral: stone,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#fafaf9',
+      text: '#1c1917',
+      textMuted: '#57534e',
+      border: '#e7e5e4'
+    },
+    dark: {
+      bg: '#0c0a09',
+      bgMuted: '#1c1917',
+      text: '#fafaf9',
+      textMuted: '#a8a29e',
+      border: '#292524'
+    }
+  },
+  {
+    id: 'mauve',
+    label: 'Mauve',
+    summary: 'A muted, dusty mauve on stone neutrals for a quiet, sophisticated look.',
+    family: 'purple',
+    neutralFamily: 'stone',
+    primary: mauve,
+    neutral: stone,
+    light: {
+      bg: '#fdfcfe',
+      bgMuted: '#f8f6fa',
+      text: '#241a2b',
+      textMuted: '#5f436f',
+      border: '#e2d8e9'
+    },
+    dark: {
+      bg: '#0d0b0e',
+      bgMuted: '#1a171c',
+      text: '#f4f0f6',
+      textMuted: '#c7b3d6',
+      border: '#2e2633'
     }
   }
 ]
