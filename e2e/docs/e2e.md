@@ -22,8 +22,9 @@ set `CI=1` to disable reuse of an already running server.
 
 ## Notes
 
-- The fixture's generated artifacts are committed so `nuxt prepare` and `nuxt build` work on a
-  fresh clone. `pnpm e2e` re-locks and rebuilds them first.
+- The fixture's generated artifacts are committed so `nuxt dev` and `nuxt build` work on a fresh
+  clone. `pnpm e2e` builds the CLI and the preview module first, then re-locks and rebuilds the
+  fixture artifacts.
 - The production build must contain no preview plugin. Verify with
   `pnpm --dir examples/nuxt-fixture build` and search `.output/` for `sp-design`; the module
   registers nothing when `dev` is false.

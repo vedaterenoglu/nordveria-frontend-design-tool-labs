@@ -12,7 +12,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm -r --filter \"./packages/**\" build",
-    "e2e": "pnpm --filter @sp-labs/design-cli build && node e2e/prepare.mjs && playwright test -c e2e/playwright.config.ts",
+    "e2e": "pnpm --filter @sp-labs/design-cli --filter @sp-labs/design-nuxt-preview build && node e2e/prepare.mjs && playwright test -c e2e/playwright.config.ts",
     "validate:all": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
