@@ -1,0 +1,29 @@
+# End-to-end proof
+
+The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the design dashboard on
+`127.0.0.1:4317`, then proves the live loop:
+
+1. The dashboard connects to the real app through the dev-only preview bridge.
+2. Selecting a palette changes `--ui-color-primary-600` inside the application.
+3. Moving the spacing slider changes `--sp-space-1`.
+4. Re-locking through the review dialog regenerates the artifacts and `sp-design check` exits 0.
+5. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+
+The test restores the fixture's committed contract and artifacts afterwards.
+
+## Run
+
+```sh
+pnpm e2e
+```
+
+Playwright uses the installed Google Chrome (`channel: 'chrome'`) and starts both servers itself;
+set `CI=1` to disable reuse of an already running server.
+
+## Notes
+
+- The fixture's generated artifacts are committed so `nuxt prepare` and `nuxt build` work on a
+  fresh clone. `pnpm e2e` re-locks and rebuilds them first.
+- The production build must contain no preview plugin. Verify with
+  `pnpm --dir examples/nuxt-fixture build` and search `.output/` for `sp-design`; the module
+  registers nothing when `dev` is false.

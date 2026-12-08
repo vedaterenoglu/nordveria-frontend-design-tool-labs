@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "nuxt-fixture"
+  },
+  "choices": {
+    "palette": {
+      "id": "forest-slate"
+    },
+    "typography": {
+      "id": "public-sans"
+    },
+    "spacing": {
+      "id": "four-point-comfortable",
+      "step": 1
+    },
+    "density": {
+      "id": "regular"
+    },
+    "radius": {
+      "id": "soft",
+      "step": 1
+    },
+    "motion": {
+      "id": "subtle"
+    },
+    "shell": {
+      "id": "centered"
+    }
+  },
+  "paths": {
+    "generatedCss": "design/generated.css",
+    "generatedAppConfig": "design/generated.app-config.ts",
+    "designDoc": "design/DESIGN.md",
+    "lockFile": "design/lock.json"
+  },
+  "checks": {
+    "scanHardcodedColors": false,
+    "scanRawControls": false,
+    "include": [
+      "app/**/*.vue"
+    ],
+    "allow": []
+  },
+  "lock": {
+    "hash": "sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3",
+    "lockedAt": "2026-12-08T14:40:47.486Z",
+    "lockedBy": "sp-design"
+  }
+}
