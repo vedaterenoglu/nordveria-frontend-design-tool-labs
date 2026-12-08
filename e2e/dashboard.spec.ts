@@ -57,21 +57,18 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
   await expect(page.getByText('Live preview connected')).toBeVisible({ timeout: 60_000 })
 
   const frame = page.frameLocator('iframe')
-  const html = frame.locator('html')
+  const primaryButton = frame.getByRole('button', { name: 'Primary action' })
+  const stack = frame.locator('section.stack')
 
   await page.locator('label:has(input[name="palette"][value="forest-slate"])').click()
   await expect
-    .poll(async () =>
-      html.evaluate((element) => element.style.getPropertyValue('--ui-color-primary-600'))
-    )
-    .toBe('#16a34a')
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(22, 163, 74)')
 
   await page.locator('label:has(input[name="palette"][value="harbor-blue"])').click()
   await expect
-    .poll(async () =>
-      html.evaluate((element) => element.style.getPropertyValue('--ui-color-primary-600'))
-    )
-    .toBe('#2563eb')
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(37, 99, 235)')
 
   const slider = page.locator('input[aria-label="Spacing scale"]')
   await slider.evaluate((element) => {
@@ -80,13 +77,15 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
   await expect
-    .poll(async () => html.evaluate((element) => element.style.getPropertyValue('--sp-space-1')))
-    .toBe('5px')
+    .poll(async () => stack.evaluate((element) => getComputedStyle(element).rowGap))
+    .toBe('20px')
 
   await page.getByRole('button', { name: /Review changes and re-lock/ }).click()
   await page.locator('.review input[type="checkbox"]').check()
   await page.getByRole('button', { name: 'Re-lock contract' }).click()
   await expect(page.locator('.banner')).toContainText('Locked', { timeout: 30_000 })
+  await expect(page.locator('.receipt')).toContainText('design/generated.css')
+  await expect(page.locator('.receipt')).toContainText('Locked at')
 
   expect(runCheck()).toMatchObject({ status: 0 })
 

@@ -2,8 +2,6 @@
 
 Project: nuxt-fixture
 
-Locked: 2026-12-08T14:40:47.486Z by sp-design
-
 Contract hash: sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3
 
 ## Choices

@@ -20,5 +20,14 @@
   },
   "dependencies": {
     "@sp-labs/design-core": "workspace:*"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs.git",
+    "directory": "packages/adapter-nuxt-ui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
 }

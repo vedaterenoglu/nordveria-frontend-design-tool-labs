@@ -111,6 +111,28 @@ describe('sp-design build', () => {
     }
   })
 
+  it('keeps artifact hashes when re-locking unchanged choices', async () => {
+    const dir = await project()
+    await init(dir)
+    await run(['lock', '--dir', dir, '--yes'])
+    await run(['build', '--dir', dir])
+
+    const contract = JSON.parse(await fs.readFile(contractPath(dir), 'utf8')) as {
+      paths: { lockFile: string }
+    }
+    const manifestFile = path.join(dir, contract.paths.lockFile)
+    const before = JSON.parse(await fs.readFile(manifestFile, 'utf8')) as {
+      artifacts: Record<string, string>
+    }
+    expect(Object.keys(before.artifacts).length).toBeGreaterThan(0)
+
+    await run(['lock', '--dir', dir, '--yes'])
+    const after = JSON.parse(await fs.readFile(manifestFile, 'utf8')) as {
+      artifacts: Record<string, string>
+    }
+    expect(after.artifacts).toEqual(before.artifacts)
+  })
+
   it('verifies artifacts with --check', async () => {
     const dir = await project()
     await init(dir)

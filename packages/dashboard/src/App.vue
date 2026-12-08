@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { fetchContract, fetchPreviewUrl, lockContract, saveContract } from './api'
+import { fetchContract, fetchPreviewUrl, lockContract, saveContract, type LockResult } from './api'
 import { createEditor, type Editor } from './state/contract'
 import ControlPanel from './components/ControlPanel.vue'
 import PreviewFrame from './components/PreviewFrame.vue'
@@ -16,6 +16,7 @@ const saveError = ref<string | null>(null)
 const saving = ref(false)
 const reviewOpen = ref(false)
 const banner = ref<string | null>(null)
+const lockResult = ref<LockResult | null>(null)
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -106,7 +107,8 @@ async function onLock(): Promise<void> {
       current.markLocked(fresh.lock)
     }
     reviewOpen.value = false
-    banner.value = `Locked ${result.hash.slice(0, 23)}… and generated ${result.artifacts.length} files.`
+    lockResult.value = result
+    banner.value = `Locked ${result.hash.slice(0, 23)}…`
   } catch (error) {
     saveError.value = describe(error)
   } finally {
@@ -132,6 +134,17 @@ async function onLock(): Promise<void> {
     </header>
 
     <p v-if="banner" class="banner" role="status">{{ banner }}</p>
+
+    <section v-if="lockResult" class="receipt" aria-label="Lock receipt">
+      <p class="receipt-title">
+        <strong>Locked</strong>
+        <code>{{ lockResult.hash }}</code>
+      </p>
+      <p class="muted">Locked at {{ lockResult.lockedAt }}</p>
+      <ul class="receipt-files">
+        <li v-for="file in lockResult.artifacts" :key="file"><code>{{ file }}</code></li>
+      </ul>
+    </section>
 
     <main v-if="editor" class="workspace">
       <aside class="rail">

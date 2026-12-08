@@ -167,6 +167,29 @@ describe('dashboard server', () => {
     expect(response.status).toBe(403)
   })
 
+  it('rejects a non-loopback host header on static routes', async () => {
+    const { server } = await setup()
+    const response = await rawRequest(server.port, {
+      path: '/',
+      headers: { host: 'evil.example' }
+    })
+    expect(response.status).toBe(403)
+  })
+
+  it('returns lockedAt and the artifact list from the lock API', async () => {
+    const { dir, server } = await setup()
+    await run(['init', '--dir', dir])
+
+    const response = await fetch(`${server.url}/api/lock`, { method: 'POST' })
+    const payload = (await response.json()) as {
+      hash: string
+      lockedAt: string
+      artifacts: string[]
+    }
+    expect(payload.lockedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(payload.artifacts).toContain('design/generated.css')
+  })
+
   it('rejects a body above 1 MB', async () => {
     const { dir, server } = await setup()
     await run(['init', '--dir', dir])

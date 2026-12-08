@@ -1,0 +1,75 @@
+# Architecture
+
+## Packages
+
+| Package | Published | Role |
+| --- | --- | --- |
+| `@sp-labs/design-core` | yes | Contract schema, preset catalogues, canonical hash, deterministic generators, lock verification, preview protocol. Pure: no filesystem or framework code. |
+| `@sp-labs/design-adapter-nuxt-ui` | yes | Maps a contract to Nuxt UI 4 CSS variables, an `app.config.ts` fragment, and `DESIGN.md`. |
+| `@sp-labs/design-cli` | yes | The `sp-design` binary: `init`, `design`, `lock`, `build`, `check`, plus the loopback dashboard server. Ships the built dashboard. |
+| `@sp-labs/design-dashboard` | no (private) | Vite + Vue 3 SPA. Bundled into the CLI at build time. |
+| `@sp-labs/design-nuxt-preview` | yes | Dev-only Nuxt module that applies dashboard tokens live. |
+| `nuxt-fixture` | no | Example Nuxt 4 + Nuxt UI app used by the Playwright proof. |
+
+`core` never imports a framework. Framework knowledge enters through an adapter and, for live
+preview, through the Nuxt module.
+
+## Data flow
+
+```
+dashboard (127.0.0.1:4317)
+  │  selection change
+  ├─► POST /api/contract ─────────────► design/contract.json (draft, unlocked)
+  ├─► postMessage(sp-design:apply) ───► Nuxt app iframe (dev only)
+  │                                        └─► tokens applied to documentElement
+  └─► POST /api/lock ─────────────────► lock + generate + lock.json
+                                          │
+CI / validate:all ─► sp-design check ─────┘
+```
+
+## Preview protocol
+
+Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:apply`.
+
+- The dashboard sends `apply` with the contract hash, light tokens, and dark tokens, throttled to
+  one message per animation frame.
+- The module accepts messages **only** from the configured dashboard origin, applies light tokens
+  inline, writes dark tokens into one `<style data-sp-design-dark>` block, removes properties that
+  disappear from the next apply, and replies with `ready`.
+- The dashboard accepts `ready` **only** from the iframe's window and the configured origin.
+- The module registers nothing when `nuxt.options.dev` is false, and the production build is
+  verified to contain no preview markers.
+
+## Why the dashboard cannot be a simple iframe theme
+
+The dashboard and the project are different origins, so a parent page cannot override CSS variables
+inside the iframe. That is why a dev-only module exists: it receives tokens and applies them from
+inside the application.
+
+## Why SHA-256 is implemented in `core`
+
+The dashboard bundles `core` for the browser. `node:crypto` would drag a Node builtin into that
+bundle and break it. A small dependency-free SHA-256 produces identical hashes (verified against
+standard vectors) and keeps the package portable.
+
+## Determinism
+
+- Choices are canonicalized with sorted keys before hashing.
+- Generated content contains no timestamps; `lock.json` is the only artifact with a build time and
+  it is not part of drift comparison.
+- Line endings are normalized.
+
+## Security boundaries
+
+- The server binds `127.0.0.1` only, rejects non-loopback `Host` headers, rejects cross-origin
+  `Origin` headers, and caps request bodies at 1 MB.
+- The iframe is sandboxed with scripts, same-origin, forms, and popups; it loads only the URL you
+  recorded.
+- Sources and generated code run locally; nothing is uploaded. The dashboard never accepts typed
+  values, so a malicious page cannot smuggle arbitrary CSS through the controls.
+
+## Known limitations
+
+- One adapter ships: Nuxt UI 4. Tailwind-only, Vue, React, and plain CSS adapters are future work.
+- Shell composition is the only layout archetype; full page archetypes are not implemented.
+- Semantic colour keys (`success`, `info`, `warning`, `error`) keep Nuxt UI defaults.

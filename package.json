@@ -12,17 +12,23 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm -r --filter \"./packages/**\" build",
-    "e2e": "pnpm --filter @sp-labs/design-cli --filter @sp-labs/design-nuxt-preview build && node e2e/prepare.mjs && playwright test -c e2e/playwright.config.ts",
-    "validate:all": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "e2e": "pnpm --filter @sp-labs/design-core --filter @sp-labs/design-adapter-nuxt-ui --filter @sp-labs/design-nuxt-preview --filter @sp-labs/design-dashboard --filter @sp-labs/design-cli build && node e2e/prepare.mjs && playwright test -c e2e/playwright.config.ts",
+    "validate:all": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e && pnpm pack-test",
+    "pack-test": "node scripts/pack-test.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.29.0",
     "@eslint/js": "^9.30.0",
+    "@playwright/test": "^1.50.0",
     "@types/node": "^24.0.0",
     "eslint": "^9.30.0",
+    "eslint-plugin-vue": "^10.13.0",
     "globals": "^16.0.0",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.35.0",
     "vitest": "^3.2.0",
-    "@playwright/test": "^1.50.0"
+    "vue-eslint-parser": "^10.5.1"
   }
 }

@@ -23,7 +23,7 @@ import {
 
 const BODY_LIMIT_BYTES = 1_048_576
 const DEFAULT_PORT = 4317
-const DEFAULT_DASHBOARD_DIR = fileURLToPath(new URL('../../dashboard/dist/', import.meta.url))
+const DEFAULT_DASHBOARD_DIR = fileURLToPath(new URL('./dashboard/', import.meta.url))
 
 export interface StartServerOptions {
   projectDir: string
@@ -175,7 +175,12 @@ async function handleLockApi(
     createLockManifest(lock.hash, result.artifactHashes)
   )
 
-  sendJson(response, 200, { ok: true, hash: lock.hash, artifacts: written })
+  sendJson(response, 200, {
+    ok: true,
+    hash: lock.hash,
+    lockedAt: lock.lockedAt,
+    artifacts: written
+  })
 }
 
 async function handlePreviewUrlApi(
@@ -290,8 +295,9 @@ export async function startServer(options: StartServerOptions): Promise<RunningS
         )
         const pathname = requestUrl.pathname
 
+        assertLoopback(request, port)
+
         if (pathname.startsWith('/api/')) {
-          assertLoopback(request, port)
           if (pathname === '/api/health') {
             sendJson(response, 200, { ok: true })
             return

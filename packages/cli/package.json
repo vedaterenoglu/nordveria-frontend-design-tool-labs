@@ -17,12 +17,24 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/bundle-dashboard.mjs",
     "typecheck": "tsc -b",
     "test": "tsc -b && vitest run"
   },
   "dependencies": {
     "@sp-labs/design-core": "workspace:*",
     "@sp-labs/design-adapter-nuxt-ui": "workspace:*"
-  }
+  },
+  "devDependencies": {
+    "@sp-labs/design-dashboard": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
 }

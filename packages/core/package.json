@@ -20,5 +20,14 @@
   },
   "dependencies": {
     "zod": "^4.1.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
 }

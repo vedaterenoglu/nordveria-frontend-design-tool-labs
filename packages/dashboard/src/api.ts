@@ -48,8 +48,14 @@ export async function saveContract(contract: Contract): Promise<void> {
   })
 }
 
-export async function lockContract(): Promise<{ hash: string; artifacts: string[] }> {
-  return request<{ hash: string; artifacts: string[] }>('/api/lock', { method: 'POST' })
+export interface LockResult {
+  hash: string
+  lockedAt: string
+  artifacts: string[]
+}
+
+export async function lockContract(): Promise<LockResult> {
+  return request<LockResult>('/api/lock', { method: 'POST' })
 }
 
 export async function fetchPreviewUrl(): Promise<string | null> {

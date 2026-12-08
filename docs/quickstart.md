@@ -1,0 +1,91 @@
+# Quickstart
+
+## Requirements
+
+- Node.js >= 22
+- A Nuxt 4 project with `@nuxt/ui` 4 (the first supported adapter)
+- Google Chrome or Edge if you want the live preview bridge
+
+## 1. Install the CLI
+
+```sh
+pnpm add -D @sp-labs/design-cli @sp-labs/design-nuxt-preview
+```
+
+The preview module is optional; the token generator works without it.
+
+## 2. Create the contract
+
+```sh
+pnpm exec sp-design init
+```
+
+This writes `design/contract.json` with default choices. Nothing is generated yet, and the contract
+is unlocked.
+
+## 3. Choose the design visually
+
+Start your project dev server (for example `pnpm dev` on `http://localhost:4170`), then:
+
+```sh
+pnpm exec sp-design design --preview http://localhost:4170
+```
+
+The dashboard opens on `http://127.0.0.1:4317`. Every control is a radio, checkbox, or slider —
+there is no field to type a colour or a value. The right side is your real application, themed live
+through the dev-only preview module.
+
+Draft choices are saved automatically. The contract stays unlocked until you review and lock it.
+
+## 4. Lock and generate
+
+In the dashboard, choose **Review and lock**, confirm the choices, and lock. The CLI then writes:
+
+- `design/generated.css` — the token layer (`--sp-*`) and Nuxt UI variables
+- `design/generated.app-config.ts` — the `ui.colors` fragment
+- `design/DESIGN.md` — the rules every agent must follow
+- `design/lock.json` — the contract hash and artifact hashes
+
+To do the same from the terminal on an already-decided contract:
+
+```sh
+pnpm exec sp-design lock --yes
+pnpm exec sp-design build
+```
+
+## 5. Use the artifacts
+
+```ts
+// app/app.config.ts
+import { designContractAppConfig } from '../design/generated.app-config'
+
+export default defineAppConfig({
+  ...designContractAppConfig
+})
+```
+
+```css
+/* app/assets/css/main.css */
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "../../../design/generated.css";
+```
+
+Add the preview module to `nuxt.config.ts` for live theming during design work:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@nuxt/ui', '@sp-labs/design-nuxt-preview'],
+  spDesignPreview: { origin: 'http://127.0.0.1:4317' }
+})
+```
+
+The module registers nothing outside `nuxt dev`.
+
+## 6. Keep it enforced
+
+```sh
+pnpm exec sp-design check
+```
+
+Add that command to `validate:all`. See [enforcement.md](enforcement.md).

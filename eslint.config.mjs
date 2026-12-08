@@ -1,5 +1,6 @@
 import js from '@eslint/js'
 import globals from 'globals'
+import pluginVue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
@@ -12,6 +13,22 @@ export default tseslint.config(
     files: ['**/*.ts'],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error'
+    }
+  },
+  ...pluginVue.configs['flat/essential'],
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      globals: {
+        ...globals.browser
+      },
+      parserOptions: {
+        parser: tseslint.parser
+      }
+    },
+    rules: {
+      // Nuxt route components are conventionally single-word (pages/index.vue, pages/form.vue).
+      'vue/multi-word-component-names': 'off'
     }
   },
   {

@@ -21,7 +21,7 @@ export default defineConfig({
       command: 'pnpm --dir examples/nuxt-fixture dev',
       cwd: root,
       url: 'http://127.0.0.1:4170',
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env.CI,
       timeout: 180_000
     },
     {
@@ -29,7 +29,7 @@ export default defineConfig({
         'node packages/cli/dist/bin.js design --dir examples/nuxt-fixture --preview http://127.0.0.1:4170 --no-open --port 4317',
       cwd: root,
       url: 'http://127.0.0.1:4317/api/health',
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env.CI,
       timeout: 60_000
     }
   ]

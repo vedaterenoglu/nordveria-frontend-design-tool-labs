@@ -68,6 +68,30 @@ describe('lock review', () => {
     expect(wrapper.emitted('lock')).toHaveLength(1)
   })
 
+  it('disables re-locking when a locked contract is unchanged', async () => {
+    const editor = createEditor(lockedContract())
+    const wrapper = mount(LockReview, { props: { editor, open: true } })
+    const button = wrapper.findAll('button').find((candidate) => candidate.text() === 'Re-lock contract')
+    expect(button?.attributes('disabled')).toBeDefined()
+
+    await wrapper.find('input[type="checkbox"]').setValue(true)
+    expect(button?.attributes('disabled')).toBeDefined()
+  })
+
+  it('allows repairing a lock that no longer matches the choices', async () => {
+    const stale = lockedContract()
+    stale.choices.density = { id: 'compact' }
+    const editor = createEditor(stale)
+    expect(editor.changedCategories()).toEqual([])
+
+    const wrapper = mount(LockReview, { props: { editor, open: true } })
+    const button = wrapper.findAll('button').find((candidate) => candidate.text() === 'Re-lock contract')
+    expect(button?.attributes('disabled')).toBeDefined()
+
+    await wrapper.find('input[type="checkbox"]').setValue(true)
+    expect(button?.attributes('disabled')).toBeUndefined()
+  })
+
   it('lists the categories changed since the lock was loaded', () => {
     const editor = createEditor(lockedContract())
     editor.choose('shell', 'wide')

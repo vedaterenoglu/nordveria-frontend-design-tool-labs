@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline/promises'
 import { applyLock, validateContract } from '@sp-labs/design-core'
 import {
@@ -63,10 +64,20 @@ export async function runLock(options: LockOptions): Promise<number> {
     options.io.err('Failed to create the lock.')
     return 1
   }
-  await writeJson(
-    `${options.dir}/${locked.paths.lockFile}`,
-    createLockManifest(lockFile.hash, {})
-  )
+  const manifestFile = `${options.dir}/${locked.paths.lockFile}`
+  let artifacts: Record<string, string> = {}
+  try {
+    const previous = JSON.parse(await readFile(manifestFile, 'utf8')) as {
+      contractHash?: string
+      artifacts?: Record<string, string>
+    }
+    if (previous.contractHash === lockFile.hash && previous.artifacts) {
+      artifacts = previous.artifacts
+    }
+  } catch {
+    // No previous manifest, or it is unreadable: start with an empty map.
+  }
+  await writeJson(manifestFile, createLockManifest(lockFile.hash, artifacts))
 
   if (options.json) {
     options.io.out(JSON.stringify({ ok: true, hash: lockFile.hash }, null, 2))

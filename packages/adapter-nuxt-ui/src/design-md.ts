@@ -4,8 +4,6 @@ import { resolveDesign } from './token-map.js'
 export function generateDesignDoc(contract: Contract): GeneratedFile {
   const design = resolveDesign(contract)
   const { palette, typography, spacing, density, radius, motion, shell } = design
-  const lock = contract.lock
-
   const rows: (readonly [string, string, string])[] = [
     ['Palette', palette.label, palette.summary],
     ['Typography', typography.label, typography.summary],
@@ -20,8 +18,6 @@ export function generateDesignDoc(contract: Contract): GeneratedFile {
     '# Design contract',
     '',
     `Project: ${contract.project.name}`,
-    '',
-    `Locked: ${lock?.lockedAt ?? 'not locked'} by ${lock?.lockedBy ?? 'unknown'}`,
     '',
     `Contract hash: ${design.contractHash}`,
     '',

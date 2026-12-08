@@ -50,7 +50,9 @@ const rows = computed(() =>
   })
 )
 
-const canLock = computed(() => !hasLock.value || confirmed.value)
+const lockValid = computed(() => props.editor.isLocked())
+const nothingToLock = computed(() => hasLock.value && lockValid.value && changed.value.length === 0)
+const canLock = computed(() => !nothingToLock.value && (!hasLock.value || confirmed.value))
 
 function close(): void {
   emit('close')

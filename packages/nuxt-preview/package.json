@@ -28,5 +28,14 @@
   "devDependencies": {
     "nuxt": "^4.5.0",
     "@nuxt/schema": "^4.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vedaterenoglu/nordveria-frontend-design-tool-labs.git",
+    "directory": "packages/nuxt-preview"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
 }

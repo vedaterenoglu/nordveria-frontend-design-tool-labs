@@ -357,7 +357,8 @@ export const radiusPresets: readonly RadiusPreset[] = [
     summary: 'Square corners; precise, technical, and print-like.',
     variants: [
       { sm: '0', md: '0', lg: '0', panel: '0' },
-      { sm: '2px', md: '2px', lg: '3px', panel: '4px' }
+      { sm: '2px', md: '2px', lg: '3px', panel: '4px' },
+      { sm: '3px', md: '4px', lg: '6px', panel: '8px' }
     ]
   },
   {

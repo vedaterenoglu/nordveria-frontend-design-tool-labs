@@ -2,8 +2,6 @@
 
 Project: nordveria-example
 
-Locked: 2026-01-01T00:00:00.000Z by test
-
 Contract hash: sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3
 
 ## Choices
