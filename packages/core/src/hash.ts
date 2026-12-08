@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256Hex } from './sha256.js'
 import type { Choices } from './schema.js'
 
 function sortValue(value: unknown): unknown {
@@ -15,7 +15,7 @@ function sortValue(value: unknown): unknown {
 }
 
 export function hashContent(content: string): string {
-  return `sha256:${createHash('sha256').update(content, 'utf8').digest('hex')}`
+  return `sha256:${sha256Hex(content)}`
 }
 
 export function canonicalizeChoices(choices: Choices): string {

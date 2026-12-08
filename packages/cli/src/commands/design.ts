@@ -1,15 +1,25 @@
 import type { Io } from '../io.js'
 import { startServer } from '../server.js'
+import { writeJson } from '../config.js'
 
 export interface DesignOptions {
   dir: string
   port?: number
+  preview?: string
   open: boolean
   json: boolean
   io: Io
 }
 
+export async function recordPreviewUrl(projectDir: string, url: string): Promise<void> {
+  await writeJson(`${projectDir}/design/preview.json`, { url })
+}
+
 export async function runDesign(options: DesignOptions): Promise<number> {
+  if (options.preview) {
+    await recordPreviewUrl(options.dir, options.preview)
+  }
+
   const server = await startServer({
     projectDir: options.dir,
     port: options.port,

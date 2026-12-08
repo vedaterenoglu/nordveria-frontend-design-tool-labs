@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { contractPath } from '../src/config.js'
+import { recordPreviewUrl } from '../src/commands/design.js'
 import { removeProject, run, tempProject } from './helpers.js'
 
 const projects: string[] = []
@@ -205,5 +206,22 @@ describe('command line', () => {
     const result = await run(['design', '--port', 'abc'])
     expect(result.code).toBe(2)
     expect(result.err).toContain('--port')
+  })
+})
+
+describe('design preview option', () => {
+  it('rejects a non-http preview URL', async () => {
+    const result = await run(['design', '--preview', 'ftp://example.com'])
+    expect(result.code).toBe(2)
+    expect(result.err).toContain('--preview')
+  })
+
+  it('records the preview URL for the dashboard', async () => {
+    const dir = await project()
+    await recordPreviewUrl(dir, 'http://localhost:4170/')
+    const stored = JSON.parse(
+      await fs.readFile(path.join(dir, 'design/preview.json'), 'utf8')
+    ) as { url: string }
+    expect(stored.url).toBe('http://localhost:4170/')
   })
 })

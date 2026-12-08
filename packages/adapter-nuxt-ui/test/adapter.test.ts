@@ -4,7 +4,8 @@ import {
   generateCss,
   generateDesignDoc,
   isVerifiedUiVariable,
-  resolveDesign
+  resolveDesign,
+  toCssVariables
 } from '../src/index.js'
 import { makeContract } from './contract.js'
 
@@ -140,5 +141,27 @@ describe('generateDesignDoc', () => {
 
   it('is deterministic', () => {
     expect(generateDesignDoc(contract).content).toBe(file.content)
+  })
+})
+
+describe('toCssVariables', () => {
+  it('returns the same light and dark variables used by the CSS', () => {
+    const variables = toCssVariables(contract)
+    expect(variables.tokens['--ui-color-primary-600']).toBe('#16a34a')
+    expect(variables.tokens['--sp-control-height']).toBe('40px')
+    expect(variables.tokens['--font-sans']).toBe(
+      '"Public Sans", ui-sans-serif, system-ui, sans-serif'
+    )
+    expect(variables.darkTokens['--ui-primary']).toBe('var(--ui-color-primary-400)')
+    expect(variables.darkTokens['--ui-bg']).toBe('#020617')
+  })
+
+  it('uses only verified variable names', () => {
+    const variables = toCssVariables(contract)
+    for (const name of [...Object.keys(variables.tokens), ...Object.keys(variables.darkTokens)]) {
+      if (name.startsWith('--ui-')) {
+        expect(isVerifiedUiVariable(name), `unverified variable ${name}`).toBe(true)
+      }
+    }
   })
 })

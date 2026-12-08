@@ -18,6 +18,7 @@ export interface CliOptions {
   name?: string
   by?: string
   port?: number
+  preview?: string
   open: boolean
 }
 
@@ -50,6 +51,7 @@ export function usage(): string {
     '  --by <name>      Lock author (lock)',
     '  --check          Verify instead of writing (build)',
     '  --port <number>  Dashboard port (design)',
+    '  --preview <url>  Record the project preview URL (design)',
     '  --no-open        Do not open the browser (design)',
     '  --help           Show this help',
     '  --version        Print the version',
@@ -147,6 +149,23 @@ export function parseArgs(argv: readonly string[]): ParseResult {
         options.port = port
         break
       }
+      case '--preview': {
+        const value = takeValue()
+        if (!value) {
+          return fail('--preview requires a URL')
+        }
+        let parsed: URL
+        try {
+          parsed = new URL(value)
+        } catch {
+          return fail('--preview requires an absolute http(s) URL')
+        }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return fail('--preview requires an http or https URL')
+        }
+        options.preview = parsed.toString()
+        break
+      }
       case '--json':
       case '--help':
       case '--version':
@@ -231,6 +250,7 @@ export async function runCli(
       return runDesign({
         dir,
         port: options.port,
+        preview: options.preview,
         open: options.open,
         json: options.json,
         io
