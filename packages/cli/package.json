@@ -1,0 +1,28 @@
+{
+  "name": "@sp-labs/design-cli",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "sp-design": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "tsc -b && vitest run"
+  },
+  "dependencies": {
+    "@sp-labs/design-core": "workspace:*",
+    "@sp-labs/design-adapter-nuxt-ui": "workspace:*"
+  }
+}

@@ -194,6 +194,15 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/cli:
+    dependencies:
+      '@sp-labs/design-adapter-nuxt-ui':
+        specifier: workspace:*
+        version: link:../adapter-nuxt-ui
+      '@sp-labs/design-core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/core:
     dependencies:
       zod:
