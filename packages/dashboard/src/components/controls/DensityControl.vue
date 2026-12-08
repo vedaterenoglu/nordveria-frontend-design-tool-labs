@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
 import type { RadioOption } from '../types'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
 interface DensityOption extends RadioOption {
   controlHeightPx: number
 }
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed<DensityOption[]>(() =>
   presets.density.map((preset) => ({
@@ -20,10 +20,10 @@ const options = computed<DensityOption[]>(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.density.id)
+const selected = computed(() => editor.state.contract.choices.density.id)
 
 function update(value: string): void {
-  props.editor.choose('density', value)
+  editor.choose('density', value)
 }
 </script>
 

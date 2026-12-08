@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
@@ -100,9 +101,11 @@ async function handleContractApi(
   if (request.method === 'GET') {
     try {
       const raw = await fs.readFile(contractPath(projectDir), 'utf8')
+      const etag = `"${createHash('sha256').update(raw).digest('hex')}"`
       response.writeHead(200, {
         'content-type': 'application/json; charset=utf-8',
-        'cache-control': 'no-store'
+        'cache-control': 'no-store',
+        etag
       })
       response.end(raw)
     } catch {
@@ -129,6 +132,19 @@ async function handleContractApi(
     return
   }
 
+  let currentEtag: string | null = null
+  try {
+    const current = await fs.readFile(contractPath(projectDir), 'utf8')
+    currentEtag = `"${createHash('sha256').update(current).digest('hex')}"`
+  } catch {
+    currentEtag = null
+  }
+  const ifMatch = request.headers['if-match']
+  if (typeof ifMatch === 'string' && ifMatch !== currentEtag) {
+    sendJson(response, 412, { ok: false, error: 'Contract changed on disk' })
+    return
+  }
+
   const draft: Contract = { ...parsed.data }
   delete draft.lock
 
@@ -139,6 +155,9 @@ async function handleContractApi(
   }
 
   await writeContract(projectDir, draft)
+  const written = await fs.readFile(contractPath(projectDir), 'utf8')
+  const nextEtag = `"${createHash('sha256').update(written).digest('hex')}"`
+  response.setHeader('etag', nextEtag)
   sendJson(response, 200, { ok: true })
 }
 

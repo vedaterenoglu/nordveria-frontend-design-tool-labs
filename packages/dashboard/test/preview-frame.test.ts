@@ -1,13 +1,11 @@
-import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import PreviewFrame from '../src/components/PreviewFrame.vue'
-import { createEditor } from '../src/state/contract'
 import { makeContract } from './fixtures.js'
+import { mountWithStore } from './store.js'
 
 function mountFrame() {
-  const editor = createEditor(makeContract())
-  const wrapper = mount(PreviewFrame, { props: { editor, previewUrl: null } })
-  return { editor, wrapper }
+  const { store, wrapper } = mountWithStore(PreviewFrame, makeContract(), { previewUrl: null })
+  return { editor: store, wrapper }
 }
 
 describe('preview theme switch', () => {

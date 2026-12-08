@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PreviewTheme } from '@sp-labs/design-core'
-import type { Editor } from '../state/contract'
+import { useContractStore } from '../stores/contract'
 import { createPreviewSender, type PreviewSender, type PreviewState } from '../preview/bridge'
 import { buildApplyMessage } from '../preview/payload'
 
 type Viewport = 'desktop' | 'tablet' | 'mobile'
 
 const props = defineProps<{
-  editor: Editor
   previewUrl: string | null
 }>()
+
+const editor = useContractStore()
 
 const THEMES: readonly { id: PreviewTheme; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -48,7 +49,7 @@ const viewportWidth = computed(() => {
 })
 
 function payload() {
-  return buildApplyMessage(props.editor, theme.value)
+  return buildApplyMessage(editor.contract as never, editor.hash(), theme.value)
 }
 
 function applyNow(): void {
@@ -91,7 +92,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => props.editor.state.contract,
+  () => editor.contract,
   () => {
     applyNow()
   },

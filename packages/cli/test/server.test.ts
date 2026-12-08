@@ -100,6 +100,55 @@ describe('dashboard server', () => {
     expect(stored.lock).toBeUndefined()
   })
 
+  it('exposes a contract ETag and accepts a matching If-Match', async () => {
+    const { dir, server } = await setup()
+    await run(['init', '--dir', dir])
+
+    const loaded = await fetch(`${server.url}/api/contract`)
+    const etag = loaded.headers.get('etag')
+    expect(etag).toMatch(/^"[0-9a-f]{64}"$/)
+
+    const draft = defaultContract('with-etag')
+    const saved = await fetch(`${server.url}/api/contract`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'if-match': etag ?? '' },
+      body: JSON.stringify(draft)
+    })
+    expect(saved.status).toBe(200)
+    expect(saved.headers.get('etag')).toMatch(/^"[0-9a-f]{64}"$/)
+    expect(saved.headers.get('etag')).not.toBe(etag)
+
+    const stored = JSON.parse(await fs.readFile(path.join(dir, 'design/contract.json'), 'utf8')) as {
+      project: { name: string }
+    }
+    expect(stored.project.name).toBe('with-etag')
+  })
+
+  it('rejects a stale If-Match and leaves the contract unchanged', async () => {
+    const { dir, server } = await setup()
+    await run(['init', '--dir', dir])
+
+    const loaded = await fetch(`${server.url}/api/contract`)
+    const staleEtag = loaded.headers.get('etag')
+    expect(staleEtag).not.toBeNull()
+
+    await fs.writeFile(
+      path.join(dir, 'design/contract.json'),
+      `${JSON.stringify({ ...defaultContract('external-writer') }, null, 2)}\n`,
+      'utf8'
+    )
+    const before = await fs.readFile(path.join(dir, 'design/contract.json'), 'utf8')
+
+    const stale = await fetch(`${server.url}/api/contract`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'if-match': staleEtag ?? '' },
+      body: JSON.stringify(defaultContract('stale-save'))
+    })
+    expect(stale.status).toBe(412)
+    const after = await fs.readFile(path.join(dir, 'design/contract.json'), 'utf8')
+    expect(after).toBe(before)
+  })
+
   it('rejects an invalid draft', async () => {
     const { dir, server } = await setup()
     await run(['init', '--dir', dir])

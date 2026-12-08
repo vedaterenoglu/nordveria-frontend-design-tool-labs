@@ -35,8 +35,10 @@ The dashboard opens on `http://127.0.0.1:4317`. Every control is a radio, checkb
 there is no field to type a colour or a value. The right side is your real application, themed live
 through the dev-only preview module.
 
-Draft choices, including the effect choices, are saved automatically. The contract stays unlocked
-until you review and lock it.
+Draft choices, including the effect choices, are saved automatically through a single-flight queue.
+The contract stays unlocked until you review and lock it. If `design/contract.json` was changed on
+disk while the dashboard was open, the next change shows a warning and merges your changed sections
+with the file instead of overwriting it.
 Use the `System / Light / Dark` switch at the right edge of the preview toolbar to judge the design
 in either mode; the chosen mode is re-applied with every change.
 

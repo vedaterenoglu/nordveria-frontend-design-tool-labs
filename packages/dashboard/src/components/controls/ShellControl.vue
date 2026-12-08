@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
 import type { RadioOption } from '../types'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
 interface ShellOption extends RadioOption {
   containerMaxPx: number
   headerHeightPx: number
 }
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed<ShellOption[]>(() =>
   presets.shell.map((preset) => ({
@@ -22,10 +22,10 @@ const options = computed<ShellOption[]>(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.shell.id)
+const selected = computed(() => editor.state.contract.choices.shell.id)
 
 function update(value: string): void {
-  props.editor.choose('shell', value)
+  editor.choose('shell', value)
 }
 </script>
 

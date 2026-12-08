@@ -12,6 +12,7 @@
   "dependencies": {
     "@sp-labs/design-adapter-nuxt-ui": "workspace:*",
     "@sp-labs/design-core": "workspace:*",
+    "pinia": "^4.1.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {

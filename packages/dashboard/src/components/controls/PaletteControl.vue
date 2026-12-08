@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
 import type { RadioOption } from '../types'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
 interface PaletteOption extends RadioOption {
   swatches: string[]
 }
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed<PaletteOption[]>(() =>
   presets.palette.map((preset) => ({
@@ -25,10 +25,10 @@ const options = computed<PaletteOption[]>(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.palette.id)
+const selected = computed(() => editor.state.contract.choices.palette.id)
 
 function update(value: string): void {
-  props.editor.choose('palette', value)
+  editor.choose('palette', value)
 }
 </script>
 

@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed(() =>
   presets.pointer.map((preset) => ({
@@ -14,10 +14,10 @@ const options = computed(() =>
   }))
 )
 
-const selected = computed(() => props.editor.effect('pointer').id)
+const selected = computed(() => editor.effect('pointer').id)
 
 function update(value: string): void {
-  props.editor.chooseEffect('pointer', value)
+  editor.chooseEffect('pointer', value)
 }
 </script>
 

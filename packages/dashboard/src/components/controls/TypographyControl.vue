@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
 import type { RadioOption } from '../types'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
 interface TypeOption extends RadioOption {
   displayStack: string
   bodyStack: string
 }
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed<TypeOption[]>(() =>
   presets.typography.map((preset) => ({
@@ -22,10 +22,10 @@ const options = computed<TypeOption[]>(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.typography.id)
+const selected = computed(() => editor.state.contract.choices.typography.id)
 
 function update(value: string): void {
-  props.editor.choose('typography', value)
+  editor.choose('typography', value)
 }
 </script>
 

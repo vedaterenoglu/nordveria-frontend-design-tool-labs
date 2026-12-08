@@ -11,27 +11,27 @@ import HoverControl from './controls/HoverControl.vue'
 import PointerControl from './controls/PointerControl.vue'
 import EntranceControl from './controls/EntranceControl.vue'
 import NavigationControl from './controls/NavigationControl.vue'
-import type { Editor } from '../state/contract'
+import { useContractStore } from '../stores/contract'
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 </script>
 
 <template>
   <div class="control-panel">
-    <PaletteControl :editor="props.editor" />
-    <TypographyControl :editor="props.editor" />
-    <SpacingControl :editor="props.editor" />
-    <DensityControl :editor="props.editor" />
-    <RadiusControl :editor="props.editor" />
-    <MotionControl :editor="props.editor" />
-    <ShellControl :editor="props.editor" />
+    <PaletteControl />
+    <TypographyControl />
+    <SpacingControl />
+    <DensityControl />
+    <RadiusControl />
+    <MotionControl />
+    <ShellControl />
     <h2 class="group-title">Effects</h2>
-    <SurfaceControl :editor="props.editor" />
-    <HoverControl :editor="props.editor" />
-    <PointerControl :editor="props.editor" />
-    <EntranceControl :editor="props.editor" />
+    <SurfaceControl />
+    <HoverControl />
+    <PointerControl />
+    <EntranceControl />
     <h2 class="group-title">Components</h2>
-    <NavigationControl :editor="props.editor" />
-    <p class="summary" aria-live="polite">{{ props.editor.summary() }}</p>
+    <NavigationControl />
+    <p class="summary" aria-live="polite">{{ editor.summary() }}</p>
   </div>
 </template>

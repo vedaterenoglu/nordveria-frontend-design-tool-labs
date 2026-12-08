@@ -176,6 +176,28 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     )
     .toContain('radial-gradient')
 
+  await page.locator('label:has(input[name="typography"][value="editorial-pair"])').click()
+  await page.locator('label:has(input[name="palette"][value="plum"])').click()
+  await page.waitForTimeout(1200)
+  await page.reload()
+  await expect(page.getByText('Live preview connected')).toBeVisible({ timeout: 60_000 })
+  await expect(page.locator('input[name="typography"][value="editorial-pair"]')).toBeChecked()
+  await expect(page.locator('input[name="palette"][value="plum"]')).toBeChecked()
+
+  const external = JSON.parse(readFileSync(path.join(designDir, 'contract.json'), 'utf8')) as Record<string, unknown>
+  ;(external.project as Record<string, unknown>).name = 'externally-edited'
+  writeFileSync(path.join(designDir, 'contract.json'), `${JSON.stringify(external, null, 2)}\n`)
+  await page.locator('label:has(input[name="density"][value="compact"])').click()
+  await expect(page.locator('.banner.warning')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('input[name="density"][value="compact"]')).toBeChecked()
+  await page.waitForTimeout(1200)
+  const merged = JSON.parse(readFileSync(path.join(designDir, 'contract.json'), 'utf8')) as {
+    project: { name: string }
+    choices: { density: { id: string } }
+  }
+  expect(merged.project.name).toBe('externally-edited')
+  expect(merged.choices.density.id).toBe('compact')
+
   const slider = page.locator('input[aria-label="Spacing scale"]')
   await slider.evaluate((element) => {
     const input = element as HTMLInputElement
@@ -186,15 +208,20 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     .poll(async () => stack.evaluate((element) => getComputedStyle(element).rowGap))
     .toBe('20px')
 
-  await page.getByRole('button', { name: /Review changes and re-lock/ }).click()
-  await page.locator('.review input[type="checkbox"]').check()
-  await page.getByRole('button', { name: 'Re-lock contract' }).click()
+  await page.locator('.lock-bar button.primary').click()
+  const confirm = page.locator('.review input[type="checkbox"]')
+  if ((await confirm.count()) > 0) {
+    await confirm.check()
+  }
+  await page.locator('.review button.primary').click()
   await expect(page.locator('.banner')).toContainText('Locked', { timeout: 30_000 })
   await expect(page.locator('.receipt')).toContainText('design/generated.css')
   await expect(page.locator('.receipt')).toContainText('design/effects.css')
   await expect(page.locator('.receipt')).toContainText('design/components.css')
   await expect(page.locator('.receipt')).toContainText('Locked at')
 
+  // The lock must survive the autosave debounce window.
+  await page.waitForTimeout(1200)
   expect(runCheck()).toMatchObject({ status: 0 })
 
   const cssFile = path.join(designDir, 'generated.css')

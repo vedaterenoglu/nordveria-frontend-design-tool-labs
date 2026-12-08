@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed(() =>
   presets.radius.map((preset) => ({
@@ -14,19 +14,19 @@ const options = computed(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.radius.id)
-const preset = computed(() => props.editor.presetFor('radius'))
+const selected = computed(() => editor.state.contract.choices.radius.id)
+const preset = computed(() => editor.presetFor('radius'))
 const max = computed(() => Math.max(0, (preset.value?.variants.length ?? 1) - 1))
-const step = computed(() => props.editor.stepOf('radius'))
+const step = computed(() => editor.stepOf('radius'))
 const radius = computed(() => preset.value?.variants[step.value]?.md ?? '0')
 
 function update(value: string): void {
-  props.editor.choose('radius', value)
+  editor.choose('radius', value)
 }
 
 function onSlide(event: Event): void {
   const target = event.target as HTMLInputElement
-  props.editor.setStep('radius', Number(target.value))
+  editor.setStep('radius', Number(target.value))
 }
 </script>
 

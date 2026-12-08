@@ -1,16 +1,11 @@
-import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ControlPanel from '../src/components/ControlPanel.vue'
-import { createEditor } from '../src/state/contract'
 import { makeContract } from './fixtures'
+import { mountWithStore } from './store.js'
 
-function mountPanel(): {
-  editor: ReturnType<typeof createEditor>
-  wrapper: ReturnType<typeof mount>
-} {
-  const editor = createEditor(makeContract())
-  const wrapper = mount(ControlPanel, { props: { editor } })
-  return { editor, wrapper }
+function mountPanel() {
+  const { store, wrapper } = mountWithStore(ControlPanel, makeContract())
+  return { editor: store, wrapper }
 }
 
 describe('control panel', () => {
@@ -47,7 +42,7 @@ describe('control panel', () => {
     const { editor, wrapper } = mountPanel()
     await wrapper.find('input[name="palette"][value="harbor-blue"]').setValue()
     expect(editor.state.contract.choices.palette.id).toBe('harbor-blue')
-    expect(editor.state.dirty).toBe(true)
+    expect(editor.dirty).toBe(true)
   })
 
   it('offers eleven palettes with previews from their scales', () => {

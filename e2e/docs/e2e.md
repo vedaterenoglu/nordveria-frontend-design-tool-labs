@@ -17,9 +17,12 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
 7. The navigation component renders: the bar's computed background is a left-to-right gradient with
    a backdrop blur, items lift on hover, the pointer spotlight updates, and buttons report a hand
    cursor.
-8. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`
+8. Changing typography and then the palette, waiting for autosave, and reloading the dashboard keeps
+   both choices. An external edit to `design/contract.json` followed by another choice shows the
+   merge warning and preserves both the external change and the local choice.
+9. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`
    and `design/components.css`, and `sp-design check` exits 0.
-9. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+10. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
 
 The test restores the fixture's committed contract and artifacts afterwards.
 

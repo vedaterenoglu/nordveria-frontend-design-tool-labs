@@ -37,7 +37,8 @@ Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:ap
   `effectsCss` leaves the injected effects alone.
 - The theme switch in the preview toolbar is the rightmost control; `system` follows the
   `prefers-color-scheme` media query, and the bridge re-applies on media changes while it is active.
-- The module accepts messages **only** from the configured dashboard origin, applies light tokens
+- The contract store owns the dashboard state and the save queue; the preview module only receives
+messages. The module accepts messages **only** from the configured dashboard origin, applies light tokens
   inline, writes dark tokens into one `<style data-sp-design-dark>` block, injects the effects into
   one `<style data-sp-design-effects>` element, injects component styles into one
   `<style data-sp-design-components>` element, removes properties that disappear from the next
@@ -48,6 +49,22 @@ Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:ap
 - The dashboard accepts `ready` **only** from the iframe's window and the configured origin.
 - The module registers nothing when `nuxt.options.dev` is false, and the production build is
   verified to contain no preview markers.
+
+## Dashboard state and saves
+
+The dashboard keeps its contract state in one Pinia store (`stores/contract.ts`). Controls call store
+actions; the preview and lock review derive from the store; no component holds a local copy of the
+contract.
+
+Saves are debounced and single-flight. A change made while a save is in flight marks the store dirty
+and schedules exactly one follow-up save with the latest snapshot, so a change can never be dropped
+in favour of an older whole-contract payload.
+
+The contract API is revisioned: `GET /api/contract` returns an `ETag` (SHA-256 of the file bytes), and
+saves send it back as `If-Match`. A stale write is rejected with `412 Precondition Failed`; the store
+then fetches the current contract, merges the sections the user changed relative to its baseline,
+saves the merged contract with the fresh ETag, and shows a warning banner. Clients that do not send
+`If-Match` keep the previous permissive behaviour.
 
 ## Effects stay framework-agnostic
 

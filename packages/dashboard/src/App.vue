@@ -1,118 +1,35 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { fetchContract, fetchPreviewUrl, lockContract, saveContract, type LockResult } from './api'
-import { createEditor, type Editor } from './state/contract'
+import { computed, onMounted, ref } from 'vue'
+import { fetchPreviewUrl, type LockResult } from './api'
+import { useContractStore } from './stores/contract'
 import ControlPanel from './components/ControlPanel.vue'
 import PreviewFrame from './components/PreviewFrame.vue'
 import LockBar from './components/LockBar.vue'
 import LockReview from './components/LockReview.vue'
 
-const editor = ref<Editor | null>(null)
+const store = useContractStore()
 const previewUrl = ref<string | null>(null)
-const loading = ref(true)
-const missingContract = ref(false)
-const loadError = ref<string | null>(null)
-const saveError = ref<string | null>(null)
-const saving = ref(false)
 const reviewOpen = ref(false)
 const banner = ref<string | null>(null)
 const lockResult = ref<LockResult | null>(null)
 
-let saveTimer: ReturnType<typeof setTimeout> | undefined
-
-const locked = computed(() => editor.value?.isLocked() ?? false)
-const statusLabel = computed(() => {
-  if (!editor.value) return ''
-  if (locked.value) return 'Locked'
-  return 'Draft'
-})
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : 'Unexpected error'
-}
-
-function scheduleSave(): void {
-  if (saveTimer !== undefined) {
-    clearTimeout(saveTimer)
-  }
-  saveTimer = setTimeout(() => {
-    void persist()
-  }, 600)
-}
-
-async function persist(): Promise<void> {
-  const current = editor.value
-  if (!current) {
-    return
-  }
-  saving.value = true
-  try {
-    await saveContract(current.serialize())
-    current.markSaved()
-    saveError.value = null
-  } catch (error) {
-    saveError.value = describe(error)
-  } finally {
-    saving.value = false
-  }
-}
+const statusLabel = computed(() => (store.locked ? 'Locked' : 'Draft'))
 
 onMounted(async () => {
-  try {
-    const [contract, url] = await Promise.all([
-      fetchContract(),
-      fetchPreviewUrl().catch(() => null)
-    ])
-    if (!contract) {
-      missingContract.value = true
-      return
-    }
-    editor.value = createEditor(contract)
-    previewUrl.value = url
-
-    const markDirty = (): void => {
-      if (!editor.value || saving.value) {
-        return
-      }
-      editor.value.state.dirty = true
-      scheduleSave()
-    }
-
-    watch(() => editor.value?.state.contract.choices, markDirty, { deep: true })
-    watch(() => editor.value?.state.contract.effects, markDirty, { deep: true })
-    watch(() => editor.value?.state.contract.components, markDirty, { deep: true })
-  } catch (error) {
-    loadError.value = describe(error)
-  } finally {
-    loading.value = false
-  }
+  // Resolve the preview URL before the contract renders the frame, so the
+  // PreviewFrame mounts with a target origin already available.
+  previewUrl.value = await fetchPreviewUrl().catch(() => null)
+  await store.load()
 })
 
 async function onLock(): Promise<void> {
-  const current = editor.value
-  if (!current) {
-    return
-  }
-  if (saveTimer !== undefined) {
-    clearTimeout(saveTimer)
-    saveTimer = undefined
-  }
-  saving.value = true
   try {
-    await saveContract(current.serialize())
-    current.markSaved()
-    const result = await lockContract()
-    const fresh = await fetchContract()
-    if (fresh?.lock) {
-      current.markLocked(fresh.lock)
-    }
+    const result = await store.lock()
     reviewOpen.value = false
     lockResult.value = result
     banner.value = `Locked ${result.hash.slice(0, 23)}…`
   } catch (error) {
-    saveError.value = describe(error)
-  } finally {
-    saving.value = false
+    store.saveError = error instanceof Error ? error.message : 'Unexpected error'
   }
 }
 </script>
@@ -124,16 +41,21 @@ async function onLock(): Promise<void> {
         <span class="brand-mark" aria-hidden="true" />
         <span>Design contract</span>
       </div>
-      <span v-if="editor" class="project">{{ editor.state.contract.project.name }}</span>
-      <span v-if="editor" class="pill" :class="{ locked }">{{ statusLabel }}</span>
-      <span v-if="editor && editor.state.contract.lock" class="hash">{{
-        editor.state.contract.lock.hash.slice(0, 19)
+      <span v-if="store.contract" class="project">{{ store.contract.project.name }}</span>
+      <span v-if="store.contract" class="pill" :class="{ locked: store.locked }">{{
+        statusLabel
+      }}</span>
+      <span v-if="store.contract && store.contract.lock" class="hash">{{
+        store.contract.lock.hash.slice(0, 19)
       }}…</span>
-      <span v-if="saving" class="save-state">Saving…</span>
-      <span v-else-if="saveError" class="save-state error" role="alert">{{ saveError }}</span>
+      <span v-if="store.saving" class="save-state">Saving…</span>
+      <span v-else-if="store.saveError" class="save-state error" role="alert">{{
+        store.saveError
+      }}</span>
     </header>
 
     <p v-if="banner" class="banner" role="status">{{ banner }}</p>
+    <p v-if="store.conflict" class="banner warning" role="status">{{ store.conflict }}</p>
 
     <section v-if="lockResult" class="receipt" aria-label="Lock receipt">
       <p class="receipt-title">
@@ -146,16 +68,16 @@ async function onLock(): Promise<void> {
       </ul>
     </section>
 
-    <main v-if="editor" class="workspace">
+    <main v-if="store.contract" class="workspace">
       <aside class="rail">
-        <ControlPanel :editor="editor" />
+        <ControlPanel />
       </aside>
-      <PreviewFrame :editor="editor" :preview-url="previewUrl" />
+      <PreviewFrame :preview-url="previewUrl" />
     </main>
 
     <main v-else class="state-screen">
-      <p v-if="loading">Loading the contract…</p>
-      <template v-else-if="missingContract">
+      <p v-if="store.loading">Loading the contract…</p>
+      <template v-else-if="store.missingContract">
         <h1>No design contract yet</h1>
         <p>Create one from the project root, then reload this page:</p>
         <code>sp-design init</code>
@@ -165,14 +87,13 @@ async function onLock(): Promise<void> {
       </template>
       <template v-else>
         <h1>The dashboard could not start</h1>
-        <p role="alert">{{ loadError }}</p>
+        <p role="alert">{{ store.loadError }}</p>
       </template>
     </main>
 
-    <LockBar v-if="editor" :editor="editor" @review="reviewOpen = true" />
+    <LockBar v-if="store.contract" @review="reviewOpen = true" />
     <LockReview
-      v-if="editor"
-      :editor="editor"
+      v-if="store.contract"
       :open="reviewOpen"
       @close="reviewOpen = false"
       @lock="onLock"

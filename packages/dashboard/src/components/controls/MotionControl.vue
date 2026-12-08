@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
 import type { RadioOption } from '../types'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
 interface MotionOption extends RadioOption {
   fastMs: number
 }
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed<MotionOption[]>(() =>
   presets.motion.map((preset) => ({
@@ -20,10 +20,10 @@ const options = computed<MotionOption[]>(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.motion.id)
+const selected = computed(() => editor.state.contract.choices.motion.id)
 
 function update(value: string): void {
-  props.editor.choose('motion', value)
+  editor.choose('motion', value)
 }
 </script>
 

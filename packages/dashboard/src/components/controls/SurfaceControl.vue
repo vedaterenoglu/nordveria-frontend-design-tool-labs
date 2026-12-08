@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed(() =>
   presets.surface.map((preset) => ({
@@ -14,10 +14,10 @@ const options = computed(() =>
   }))
 )
 
-const selected = computed(() => props.editor.effect('surface').id)
+const selected = computed(() => editor.effect('surface').id)
 
 function update(value: string): void {
-  props.editor.chooseEffect('surface', value)
+  editor.chooseEffect('surface', value)
 }
 </script>
 

@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { presets } from '@sp-labs/design-core'
 import RadioCards from '../RadioCards.vue'
-import type { Editor } from '../../state/contract'
+import { useContractStore } from '../../stores/contract'
 
-const props = defineProps<{ editor: Editor }>()
+const editor = useContractStore()
 
 const options = computed(() =>
   presets.spacing.map((preset) => ({
@@ -14,18 +14,18 @@ const options = computed(() =>
   }))
 )
 
-const selected = computed(() => props.editor.state.contract.choices.spacing.id)
-const preset = computed(() => props.editor.presetFor('spacing'))
+const selected = computed(() => editor.state.contract.choices.spacing.id)
+const preset = computed(() => editor.presetFor('spacing'))
 const max = computed(() => Math.max(0, (preset.value?.scales.length ?? 1) - 1))
-const step = computed(() => props.editor.stepOf('spacing'))
+const step = computed(() => editor.stepOf('spacing'))
 
 function update(value: string): void {
-  props.editor.choose('spacing', value)
+  editor.choose('spacing', value)
 }
 
 function onSlide(event: Event): void {
   const target = event.target as HTMLInputElement
-  props.editor.setStep('spacing', Number(target.value))
+  editor.setStep('spacing', Number(target.value))
 }
 </script>
 
