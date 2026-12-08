@@ -14,9 +14,12 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
 6. Selecting the `violet` palette updates the computed light primary to `#7C3AED` and the dark
    primary to `#A78BFA`; selecting `classic-navy` then updates them to `#1E3A8A` and `#93C5FD`, and
    the lock flow regenerates the artifacts with the final palette.
-7. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`,
-   and `sp-design check` exits 0.
-8. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+7. The navigation component renders: the bar's computed background is a left-to-right gradient with
+   a backdrop blur, items lift on hover, the pointer spotlight updates, and buttons report a hand
+   cursor.
+8. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`
+   and `design/components.css`, and `sp-design check` exits 0.
+9. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
 
 The test restores the fixture's committed contract and artifacts afterwards.
 

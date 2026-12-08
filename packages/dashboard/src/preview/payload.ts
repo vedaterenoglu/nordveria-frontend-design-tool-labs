@@ -1,4 +1,4 @@
-import { generateEffectsCss, toCssVariables } from '@sp-labs/design-adapter-nuxt-ui'
+import { generateComponentsCss, generateEffectsCss, toCssVariables } from '@sp-labs/design-adapter-nuxt-ui'
 import type { ApplyMessage, PreviewTheme } from '@sp-labs/design-core'
 import type { Editor } from '../state/contract'
 
@@ -11,6 +11,7 @@ export function buildApplyMessage(editor: Editor, theme: PreviewTheme): ApplyMes
     tokens: variables.tokens,
     darkTokens: variables.darkTokens,
     theme,
-    effectsCss: generateEffectsCss(editor.state.contract).content
+    effectsCss: generateEffectsCss(editor.state.contract).content,
+    componentsCss: generateComponentsCss(editor.state.contract).content
   }
 }

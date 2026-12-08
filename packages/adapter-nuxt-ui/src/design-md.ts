@@ -1,13 +1,16 @@
 import type { Contract, GeneratedFile } from '@sp-labs/design-core'
 import { resolveDesign } from './token-map.js'
-import { findPreset, resolveEffects } from '@sp-labs/design-core'
+import { findPreset, resolveComponents, resolveEffects } from '@sp-labs/design-core'
 
 export function generateDesignDoc(contract: Contract): GeneratedFile {
   const design = resolveDesign(contract)
   const { palette, typography, spacing, density, radius, motion, shell } = design
   const effects = resolveEffects(contract)
+  const components = resolveComponents(contract)
   const effectLabel = (category: 'surface' | 'hover' | 'pointer' | 'entrance'): string =>
     findPreset(category, effects[category].id)?.label ?? effects[category].id
+  const navigationLabel =
+    findPreset('navigation', components.navigation.id)?.label ?? components.navigation.id
   const rows: (readonly [string, string, string])[] = [
     ['Palette', palette.label, palette.summary],
     ['Typography', typography.label, typography.summary],
@@ -59,11 +62,21 @@ export function generateDesignDoc(contract: Contract): GeneratedFile {
     '`prefers-reduced-motion: reduce`. The hooks are the same in every framework; the generated',
     '`effects.css` contains only plain CSS.',
     '',
+    '## Components',
+    '',
+    `- Navigation: ${navigationLabel}. Use \`[data-sp-nav]\` on the header and \`[data-sp-nav-item]\` on its links.` +
+      (components.navigation.id === 'glass-gradient'
+        ? ' The bar is translucent with a left-to-right gradient, hover lift, and pointer spotlight.'
+        : ''),
+    '',
+    'All enabled buttons, `[role="button"]` elements, and `[data-sp-hover]` elements use a hand cursor;',
+    'disabled buttons do not. Navigation layout and menu behaviour remain application concerns.',
+    '',
     '## Rules for every agent',
     '',
     '1. Use Nuxt UI components for every button, input, select, card, and table. Do not hand-roll raw `<button>` or `<input>` elements.',
     '2. Reference `--sp-*` tokens and Nuxt UI variables instead of literal colors, spacing values, radii, or durations.',
-    '3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, or this file by hand. Change the choices through the dashboard and re-lock.',
+    '3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, `components.css`, or this file by hand. Change the choices through the dashboard and re-lock.',
     '4. Keep light and dark modes working; the generated variables define both.',
     '5. Respect the reduced-motion override; never animate beyond `--sp-motion-*` values.',
     '',

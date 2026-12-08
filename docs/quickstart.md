@@ -48,7 +48,9 @@ In the dashboard, choose **Review and lock**, confirm the choices, and lock. The
 - `design/generated.app-config.ts` — the `ui.colors` fragment
 - `design/DESIGN.md` — the rules every agent must follow
 - `design/effects.css` — surface, hover, pointer, and entrance rules
-- `design/effects.js` — the optional pointer tracker, written only for the spotlight
+- `design/components.css` — cursor rules and the selected component styles
+- `design/effects.js` — the optional interaction tracker, written for the pointer spotlight or the
+  navigation component
 - `design/lock.json` — the contract hash and artifact hashes
 
 To do the same from the terminal on an already-decided contract:
@@ -75,6 +77,16 @@ export default defineAppConfig({
 @import "@nuxt/ui";
 @import "../../../design/generated.css";
 @import "../../../design/effects.css";
+@import "../../../design/components.css";
+```
+
+If you choose the navigation component, use its hooks; navigation behaviour stays in your app:
+
+```html
+<header data-sp-nav>
+  <a data-sp-nav-item href="/">Home</a>
+  <a data-sp-nav-item href="/work">Work</a>
+</header>
 ```
 
 Opt in to the chosen effects with attributes; the same attributes work in any framework:
@@ -87,8 +99,8 @@ Opt in to the chosen effects with attributes; the same attributes work in any fr
 </main>
 ```
 
-If you choose the pointer spotlight, copy the generated tracker to the directory your static
-assets are served from (for Nuxt, `public/effects.js`) and include it once:
+If you choose the pointer spotlight or the navigation component, copy the generated tracker to the
+directory your static assets are served from (for Nuxt, `public/effects.js`) and include it once:
 
 ```html
 <script src="/effects.js" defer></script>
@@ -104,6 +116,9 @@ export default defineNuxtConfig({
 ```
 
 The module registers nothing outside `nuxt dev`.
+
+Upgrading an existing project? This release adds `design/components.css`; run `sp-design build` and
+re-lock before relying on `check`, or it will report `ARTIFACT_DRIFT` for the new artifact.
 
 ## 6. Keep it enforced
 

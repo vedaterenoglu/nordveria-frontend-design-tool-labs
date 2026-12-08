@@ -21,7 +21,7 @@ dashboard (127.0.0.1:4317)
   │  selection change
   ├─► POST /api/contract ─────────────► design/contract.json (draft, unlocked)
   ├─► postMessage(sp-design:apply) ───► Nuxt app iframe (dev only)
-  │                                        └─► tokens, theme, and effects CSS applied
+  │                                        └─► tokens, theme, effects, and component CSS applied
   └─► POST /api/lock ─────────────────► lock + generate + lock.json
                                           │
 CI / validate:all ─► sp-design check ─────┘
@@ -32,17 +32,19 @@ CI / validate:all ─► sp-design check ─────┘
 Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:apply`.
 
 - The dashboard sends `apply` with the contract hash, light tokens, dark tokens, an optional theme
-  (`system`, `light`, or `dark`), and the generated effects stylesheet, throttled to one message per
-  animation frame. A message without `theme` leaves the current mode untouched; a message without
+  (`system`, `light`, or `dark`), the generated effects stylesheet, and the generated component
+  stylesheet, throttled to one message per animation frame. A message without `theme` leaves the current mode untouched; a message without
   `effectsCss` leaves the injected effects alone.
 - The theme switch in the preview toolbar is the rightmost control; `system` follows the
   `prefers-color-scheme` media query, and the bridge re-applies on media changes while it is active.
 - The module accepts messages **only** from the configured dashboard origin, applies light tokens
   inline, writes dark tokens into one `<style data-sp-design-dark>` block, injects the effects into
-  one `<style data-sp-design-effects>` element, removes properties that disappear from the next
+  one `<style data-sp-design-effects>` element, injects component styles into one
+  `<style data-sp-design-components>` element, removes properties that disappear from the next
   apply, and replies with `ready`.
-- A passive pointer tracker updates the spotlight variables for `[data-sp-pointer]` elements; it is
-  inactive under `prefers-reduced-motion: reduce`.
+- A passive pointer tracker updates the spotlight variables for `[data-sp-pointer]` elements and for
+  the hovered `[data-sp-nav-item]` inside a `[data-sp-nav]` bar; it is inactive under
+  `prefers-reduced-motion: reduce`.
 - The dashboard accepts `ready` **only** from the iframe's window and the configured origin.
 - The module registers nothing when `nuxt.options.dev` is false, and the production build is
   verified to contain no preview markers.

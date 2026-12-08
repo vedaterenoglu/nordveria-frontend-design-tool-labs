@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  applyComponentsCss,
   applyDarkTokens,
   applyEffectsCss,
   applyTokens,
@@ -287,5 +288,66 @@ describe('pointer tracker reduced motion', () => {
     stop()
     globalThis.matchMedia = originalMatchMedia
     target.remove()
+  })
+})
+
+
+describe('applyComponentsCss', () => {
+  beforeEach(() => {
+    document.head.innerHTML = ''
+  })
+
+  it('creates one components style element and updates it', () => {
+    applyComponentsCss(document, '[data-sp-nav]{color:red}')
+    applyComponentsCss(document, '[data-sp-nav]{color:blue}')
+    const styles = document.querySelectorAll('style[data-sp-design-components]')
+    expect(styles).toHaveLength(1)
+    expect(styles[0]?.textContent).toBe('[data-sp-nav]{color:blue}')
+  })
+
+  it('removes the style element when the stylesheet is empty', () => {
+    applyComponentsCss(document, '[data-sp-nav]{color:red}')
+    applyComponentsCss(document, '')
+    expect(document.querySelector('style[data-sp-design-components]')).toBeNull()
+  })
+})
+
+describe('components in the preview handler', () => {
+  it('applies the components stylesheet from the message', () => {
+    const preview = createPreviewHandler({ origin, root: document.documentElement, document })
+    preview.handle({
+      origin,
+      data: { ...message({}), componentsCss: 'button { cursor: pointer; }' }
+    })
+    expect(document.querySelector('style[data-sp-design-components]')?.textContent).toContain(
+      'cursor: pointer'
+    )
+    preview.destroy()
+  })
+})
+
+describe('navigation pointer tracking', () => {
+  it('updates the pointer variables for a nav element', () => {
+    const original = globalThis.requestAnimationFrame
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    }) as typeof requestAnimationFrame
+
+    const nav = document.createElement('header')
+    nav.setAttribute('data-sp-nav', '')
+    const item = document.createElement('a')
+    item.setAttribute('data-sp-nav-item', '')
+    nav.appendChild(item)
+    document.body.appendChild(nav)
+
+    const stop = createPointerTracker(document)
+    item.dispatchEvent(new MouseEvent('pointermove', { clientX: 7, clientY: 9, bubbles: true }))
+    expect(item.style.getPropertyValue('--sp-pointer-x')).toBe('7px')
+    expect(item.style.getPropertyValue('--sp-pointer-y')).toBe('9px')
+
+    stop()
+    globalThis.requestAnimationFrame = original
+    nav.remove()
   })
 })

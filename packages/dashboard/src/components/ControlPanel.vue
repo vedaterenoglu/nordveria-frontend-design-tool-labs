@@ -10,6 +10,7 @@ import SurfaceControl from './controls/SurfaceControl.vue'
 import HoverControl from './controls/HoverControl.vue'
 import PointerControl from './controls/PointerControl.vue'
 import EntranceControl from './controls/EntranceControl.vue'
+import NavigationControl from './controls/NavigationControl.vue'
 import type { Editor } from '../state/contract'
 
 const props = defineProps<{ editor: Editor }>()
@@ -29,6 +30,8 @@ const props = defineProps<{ editor: Editor }>()
     <HoverControl :editor="props.editor" />
     <PointerControl :editor="props.editor" />
     <EntranceControl :editor="props.editor" />
+    <h2 class="group-title">Components</h2>
+    <NavigationControl :editor="props.editor" />
     <p class="summary" aria-live="polite">{{ props.editor.summary() }}</p>
   </div>
 </template>

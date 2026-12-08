@@ -41,11 +41,18 @@ Hover styles apply only on devices with a hovering pointer, and all motion is di
 `prefers-reduced-motion: reduce`. The hooks are the same in every framework; the generated
 `effects.css` contains only plain CSS.
 
+## Components
+
+- Navigation: None. Use `[data-sp-nav]` on the header and `[data-sp-nav-item]` on its links.
+
+All enabled buttons, `[role="button"]` elements, and `[data-sp-hover]` elements use a hand cursor;
+disabled buttons do not. Navigation layout and menu behaviour remain application concerns.
+
 ## Rules for every agent
 
 1. Use Nuxt UI components for every button, input, select, card, and table. Do not hand-roll raw `<button>` or `<input>` elements.
 2. Reference `--sp-*` tokens and Nuxt UI variables instead of literal colors, spacing values, radii, or durations.
-3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, or this file by hand. Change the choices through the dashboard and re-lock.
+3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, `components.css`, or this file by hand. Change the choices through the dashboard and re-lock.
 4. Keep light and dark modes working; the generated variables define both.
 5. Respect the reduced-motion override; never animate beyond `--sp-motion-*` values.
 

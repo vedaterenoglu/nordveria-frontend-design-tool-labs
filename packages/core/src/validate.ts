@@ -1,6 +1,6 @@
 import type { Contract } from './schema.js'
 import { contractSchema } from './schema.js'
-import { EFFECT_CATEGORIES, PRESET_CATEGORIES, findPreset, stepCount } from './presets.js'
+import { COMPONENT_CATEGORIES, EFFECT_CATEGORIES, PRESET_CATEGORIES, findPreset, stepCount } from './presets.js'
 import { hashContract } from './hash.js'
 import type { DesignIssue } from './errors.js'
 
@@ -72,6 +72,28 @@ export function validateContract(input: unknown): ValidationResult {
           code: 'PRESET_STEP_UNSUPPORTED',
           path: `effects.${category}.step`,
           message: `${category} preset "${choice.id}" has no slider steps`
+        })
+      }
+    }
+  }
+
+  if (contract.components) {
+    for (const category of COMPONENT_CATEGORIES) {
+      const choice = contract.components[category]
+      const preset = findPreset(category, choice.id)
+      if (!preset) {
+        issues.push({
+          code: 'PRESET_UNKNOWN',
+          path: `components.${category}.id`,
+          message: `unknown ${category} component "${choice.id}"`
+        })
+        continue
+      }
+      if (choice.step !== undefined) {
+        issues.push({
+          code: 'PRESET_STEP_UNSUPPORTED',
+          path: `components.${category}.step`,
+          message: `${category} component "${choice.id}" has no slider steps`
         })
       }
     }

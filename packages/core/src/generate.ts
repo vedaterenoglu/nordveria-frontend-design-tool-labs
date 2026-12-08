@@ -15,6 +15,7 @@ export interface Adapter {
   generateDesignDoc(contract: Contract): GeneratedFile
   generateEffectsCss?(contract: Contract): GeneratedFile | undefined
   generateEffectsJs?(contract: Contract): GeneratedFile | undefined
+  generateComponentsCss?(contract: Contract): GeneratedFile | undefined
 }
 
 export interface GenerationResult {
@@ -72,6 +73,10 @@ export function generateAll(
     const effectsJs = adapter.generateEffectsJs?.(contract)
     if (effectsJs) {
       files.push(effectsJs)
+    }
+    const componentsCss = adapter.generateComponentsCss?.(contract)
+    if (componentsCss) {
+      files.push(componentsCss)
     }
   }
 

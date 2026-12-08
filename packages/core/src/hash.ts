@@ -35,9 +35,17 @@ export function hashChoices(choices: Choices): string {
  * choices and effects; contracts without one keep the historical choices-only
  * hash so existing locks remain valid.
  */
-export function hashContract(contract: Pick<Contract, 'choices' | 'effects'>): string {
-  if (contract.effects === undefined) {
+export function hashContract(
+  contract: Pick<Contract, 'choices' | 'effects' | 'components'>
+): string {
+  if (contract.effects === undefined && contract.components === undefined) {
     return hashChoices(contract.choices)
   }
-  return hashContent(canonicalize({ choices: contract.choices, effects: contract.effects }))
+  return hashContent(
+    canonicalize({
+      choices: contract.choices,
+      ...(contract.effects === undefined ? {} : { effects: contract.effects }),
+      ...(contract.components === undefined ? {} : { components: contract.components })
+    })
+  )
 }

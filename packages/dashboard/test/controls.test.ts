@@ -28,7 +28,8 @@ describe('control panel', () => {
       'Surface',
       'Hover',
       'Pointer',
-      'Element motion'
+      'Element motion',
+      'Navigation'
     ])
   })
 
@@ -109,6 +110,18 @@ describe('control panel', () => {
     await wrapper.find('input[name="palette"][value="violet"]').setValue()
     expect(editor.state.contract.choices.palette.id).toBe('violet')
     expect(wrapper.find('p.summary').text()).toContain('Violet palette')
+  })
+
+  it('offers the navigation component options and updates the summary', async () => {
+    const { editor, wrapper } = mountPanel()
+    const navigation = wrapper
+      .findAll('fieldset')
+      .find((field) => field.find('legend').text() === 'Navigation')
+    expect(navigation?.findAll('input[name="navigation"]')).toHaveLength(2)
+
+    await wrapper.find('input[name="navigation"][value="glass-gradient"]').setValue()
+    expect(editor.state.contract.components?.navigation.id).toBe('glass-gradient')
+    expect(wrapper.find('p.summary').text()).toContain('Glass gradient navigation')
   })
 
   it('moving the spacing slider changes the spacing step', async () => {

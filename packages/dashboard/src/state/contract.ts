@@ -2,6 +2,8 @@ import { reactive } from 'vue'
 import type {
   Choice,
   ChoiceCategory,
+  ComponentCategory,
+  Components,
   Contract,
   EffectCategory,
   Effects,
@@ -9,9 +11,11 @@ import type {
   PresetCatalog
 } from '@sp-labs/design-core'
 import {
+  DEFAULT_COMPONENTS,
   DEFAULT_EFFECTS,
   findPreset,
   hashContract,
+  resolveComponents,
   resolveEffects,
   stepCount
 } from '@sp-labs/design-core'
@@ -21,6 +25,7 @@ const STEP_CATEGORIES: readonly ChoiceCategory[] = ['spacing', 'radius']
 export interface EditorBaseline {
   choices: Record<ChoiceCategory, string>
   effects?: Record<EffectCategory, string>
+  components?: Record<ComponentCategory, string>
 }
 
 export interface EditorState {
@@ -39,6 +44,9 @@ export interface Editor {
   effect(category: EffectCategory): Choice
   chooseEffect(category: EffectCategory, id: string): void
   effectPresetFor<C extends EffectCategory>(category: C): PresetCatalog[C][number] | undefined
+  component(category: ComponentCategory): Choice
+  chooseComponent(category: ComponentCategory, id: string): void
+  componentPresetFor<C extends ComponentCategory>(category: C): PresetCatalog[C][number] | undefined
   changedCategories(): string[]
   summary(): string
   serialize(): Contract
@@ -74,10 +82,23 @@ function snapshotEffects(effects: Effects | undefined): Record<EffectCategory, s
   }
 }
 
+function snapshotComponents(
+  components: Components | undefined
+): Record<ComponentCategory, string> | undefined {
+  if (!components) {
+    return undefined
+  }
+  const copy = JSON.parse(JSON.stringify(components)) as Components
+  return {
+    navigation: JSON.stringify(copy.navigation)
+  }
+}
+
 function snapshot(contract: Contract): EditorBaseline {
   return {
     choices: snapshotChoices(contract),
-    effects: snapshotEffects(contract.effects)
+    effects: snapshotEffects(contract.effects),
+    components: snapshotComponents(contract.components)
   }
 }
 
@@ -142,6 +163,26 @@ export function createEditor(initial: Contract): Editor {
     return findPreset(category, effect(category).id)
   }
 
+  function component(category: ComponentCategory): Choice {
+    return resolveComponents(state.contract)[category]
+  }
+
+  function chooseComponent(category: ComponentCategory, id: string): void {
+    if (!state.contract.components) {
+      state.contract.components = {
+        navigation: { ...DEFAULT_COMPONENTS.navigation }
+      }
+    }
+    state.contract.components[category] = { id }
+    state.dirty = true
+  }
+
+  function componentPresetFor<C extends ComponentCategory>(
+    category: C
+  ): PresetCatalog[C][number] | undefined {
+    return findPreset(category, component(category).id)
+  }
+
   function changedCategories(): string[] {
     const changed: string[] = []
     const currentChoices = snapshotChoices(state.contract)
@@ -156,6 +197,17 @@ export function createEditor(initial: Contract): Editor {
       const baselineEffects = state.baseline.effects ?? snapshotEffects(DEFAULT_EFFECTS)
       for (const category of Object.keys(currentEffects) as EffectCategory[]) {
         if (currentEffects[category] !== baselineEffects?.[category]) {
+          changed.push(category)
+        }
+      }
+    }
+
+    const currentComponents = snapshotComponents(state.contract.components)
+    if (currentComponents) {
+      const baselineComponents =
+        state.baseline.components ?? snapshotComponents(DEFAULT_COMPONENTS)
+      for (const category of Object.keys(currentComponents) as ComponentCategory[]) {
+        if (currentComponents[category] !== baselineComponents?.[category]) {
           changed.push(category)
         }
       }
@@ -175,6 +227,7 @@ export function createEditor(initial: Contract): Editor {
     const hover = effectPresetFor('hover')
     const pointer = effectPresetFor('pointer')
     const entrance = effectPresetFor('entrance')
+    const navigation = componentPresetFor('navigation')
 
     const labels = [
       palette === undefined ? 'unknown palette' : `${palette.label} palette`,
@@ -195,7 +248,9 @@ export function createEditor(initial: Contract): Editor {
       `${entrance?.label ?? 'no'} element motion`
     ]
 
-    return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}. Effects: ${effects.join(', ')}.`
+    const navigationLabel = navigation === undefined ? 'unknown navigation' : navigation.label
+
+    return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}. Effects: ${effects.join(', ')}. Components: ${navigationLabel} navigation.`
   }
 
   function serialize(): Contract {
@@ -230,6 +285,9 @@ export function createEditor(initial: Contract): Editor {
     effect,
     chooseEffect,
     effectPresetFor,
+    component,
+    chooseComponent,
+    componentPresetFor,
     changedCategories,
     summary,
     serialize,

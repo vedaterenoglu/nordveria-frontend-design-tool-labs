@@ -80,6 +80,7 @@ onMounted(async () => {
 
     watch(() => editor.value?.state.contract.choices, markDirty, { deep: true })
     watch(() => editor.value?.state.contract.effects, markDirty, { deep: true })
+    watch(() => editor.value?.state.contract.components, markDirty, { deep: true })
   } catch (error) {
     loadError.value = describe(error)
   } finally {

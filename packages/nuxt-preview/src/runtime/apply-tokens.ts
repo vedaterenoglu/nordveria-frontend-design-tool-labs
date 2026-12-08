@@ -52,6 +52,7 @@ export function applyTokens(
 }
 
 const EFFECTS_STYLE_ATTRIBUTE = 'data-sp-design-effects'
+const COMPONENTS_STYLE_ATTRIBUTE = 'data-sp-design-components'
 
 export function applyEffectsCss(document: Document, css: string): void {
   let style = document.querySelector<HTMLStyleElement>(`style[${EFFECTS_STYLE_ATTRIBUTE}]`)
@@ -62,6 +63,20 @@ export function applyEffectsCss(document: Document, css: string): void {
   if (!style) {
     style = document.createElement('style')
     style.setAttribute(EFFECTS_STYLE_ATTRIBUTE, '')
+    document.head.appendChild(style)
+  }
+  style.textContent = css
+}
+
+export function applyComponentsCss(document: Document, css: string): void {
+  let style = document.querySelector<HTMLStyleElement>(`style[${COMPONENTS_STYLE_ATTRIBUTE}]`)
+  if (css.length === 0) {
+    style?.remove()
+    return
+  }
+  if (!style) {
+    style = document.createElement('style')
+    style.setAttribute(COMPONENTS_STYLE_ATTRIBUTE, '')
     document.head.appendChild(style)
   }
   style.textContent = css
@@ -90,11 +105,15 @@ export function createPointerTracker(document: Document): () => void {
     }
     const pointer = event as MouseEvent
     const source = pointer.target instanceof Element ? pointer.target : null
-    const element = source?.closest<HTMLElement>('[data-sp-pointer]') ?? null
+    const element = source?.closest<HTMLElement>('[data-sp-pointer], [data-sp-nav]') ?? null
     if (!element) {
       return
     }
-    target = element
+    // The navbar spotlight paints inside each item, so track relative to the item.
+    target =
+      element.matches('[data-sp-nav]')
+        ? (source?.closest<HTMLElement>('[data-sp-nav-item]') ?? element)
+        : element
     x = pointer.clientX
     y = pointer.clientY
     if (frame !== undefined) {
@@ -218,6 +237,9 @@ export function createPreviewHandler(options: PreviewHandlerOptions): PreviewHan
       if (message.effectsCss !== undefined) {
         applyEffectsCss(options.document, message.effectsCss)
       }
+      if (message.componentsCss !== undefined) {
+        applyComponentsCss(options.document, message.componentsCss)
+      }
 
       if (message.theme === undefined) {
         applyTokens(options.root, message.tokens, applied)
@@ -230,6 +252,7 @@ export function createPreviewHandler(options: PreviewHandlerOptions): PreviewHan
       clearSystemListener()
       stopPointer()
       applyEffectsCss(options.document, '')
+      applyComponentsCss(options.document, '')
     }
   }
 }

@@ -9,7 +9,7 @@ export interface LockOptions {
   lockedBy?: string
 }
 
-type LockSubject = Choices | Pick<Contract, 'choices' | 'effects'>
+type LockSubject = Choices | Pick<Contract, 'choices' | 'effects' | 'components'>
 
 function hashSubject(subject: LockSubject): string {
   return 'choices' in subject ? hashContract(subject) : hashChoices(subject)

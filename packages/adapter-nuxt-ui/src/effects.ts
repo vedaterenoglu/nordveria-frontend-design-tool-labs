@@ -1,5 +1,5 @@
 import type { Contract, GeneratedFile } from '@sp-labs/design-core'
-import { resolveEffects } from '@sp-labs/design-core'
+import { resolveComponents, resolveEffects } from '@sp-labs/design-core'
 import { resolveDesign } from './token-map.js'
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -192,7 +192,8 @@ export function generateEffectsCss(contract: Contract): GeneratedFile {
 
 export function generateEffectsJs(contract: Contract): GeneratedFile | undefined {
   const { pointer } = resolveEffects(contract)
-  if (pointer.id !== 'spotlight') {
+  const navigation = resolveComponents(contract).navigation.id !== 'none'
+  if (pointer.id !== 'spotlight' && !navigation) {
     return undefined
   }
 
@@ -211,11 +212,14 @@ export function generateEffectsJs(contract: Contract): GeneratedFile | undefined
   document.addEventListener(
     'pointermove',
     (event) => {
-      const element = event.target instanceof Element ? event.target.closest('[data-sp-pointer]') : null
+      const source = event.target instanceof Element ? event.target : null
+      const element = source ? source.closest('[data-sp-pointer], [data-sp-nav]') : null
       if (!element) {
         return
       }
-      target = element
+      target = element.matches('[data-sp-nav]')
+        ? source.closest('[data-sp-nav-item]') || element
+        : element
       x = event.clientX
       y = event.clientY
       if (frame) {

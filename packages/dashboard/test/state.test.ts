@@ -31,3 +31,23 @@ describe('editor effects', () => {
     expect(editor.serialize().effects?.entrance.id).toBe('fade-up')
   })
 })
+
+
+describe('editor components', () => {
+  it('resolves a none navigation default for a legacy contract', () => {
+    const editor = createEditor(makeContract())
+    expect(editor.component('navigation').id).toBe('none')
+    expect(editor.hash()).toBe(hashChoices(makeContract().choices))
+  })
+
+  it('creates the components block on the first navigation change', () => {
+    const editor = createEditor(makeContract())
+    editor.chooseComponent('navigation', 'glass-gradient')
+    expect(editor.state.contract.components).toEqual({
+      navigation: { id: 'glass-gradient' }
+    })
+    expect(editor.changedCategories()).toContain('navigation')
+    expect(editor.summary()).toContain('Glass gradient navigation')
+    expect(editor.hash()).not.toBe(hashChoices(makeContract().choices))
+  })
+})

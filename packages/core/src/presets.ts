@@ -1,5 +1,5 @@
-import type { ChoiceCategory, EffectCategory, Effects } from './schema.js'
-import { DEFAULT_EFFECTS } from './schema.js'
+import type { ChoiceCategory, ComponentCategory, Components, EffectCategory, Effects } from './schema.js'
+import { DEFAULT_COMPONENTS, DEFAULT_EFFECTS } from './schema.js'
 
 export const SHADES = [
   '50',
@@ -109,6 +109,8 @@ export interface EffectPreset {
   readonly summary: string
 }
 
+export type ComponentPreset = EffectPreset
+
 export interface PresetCatalog {
   readonly palette: readonly PalettePreset[]
   readonly typography: readonly TypographyPreset[]
@@ -121,6 +123,7 @@ export interface PresetCatalog {
   readonly hover: readonly EffectPreset[]
   readonly pointer: readonly EffectPreset[]
   readonly entrance: readonly EffectPreset[]
+  readonly navigation: readonly ComponentPreset[]
 }
 
 const slate: ShadeScale = {
@@ -845,6 +848,19 @@ export const entrancePresets: readonly EffectPreset[] = [
   }
 ]
 
+export const navigationPresets: readonly ComponentPreset[] = [
+  {
+    id: 'none',
+    label: 'None',
+    summary: 'No navigation component styling; only the universal interaction rules apply.'
+  },
+  {
+    id: 'glass-gradient',
+    label: 'Glass gradient',
+    summary: 'A translucent bar with a left-to-right gradient, hover lift, and pointer spotlight.'
+  }
+]
+
 export const presets: PresetCatalog = {
   palette: palettePresets,
   typography: typographyPresets,
@@ -856,7 +872,8 @@ export const presets: PresetCatalog = {
   surface: surfacePresets,
   hover: hoverPresets,
   pointer: pointerPresets,
-  entrance: entrancePresets
+  entrance: entrancePresets,
+  navigation: navigationPresets
 }
 
 export const PRESET_CATEGORIES: readonly ChoiceCategory[] = [
@@ -876,7 +893,9 @@ export const EFFECT_CATEGORIES: readonly EffectCategory[] = [
   'entrance'
 ]
 
-export type PresetCategory = ChoiceCategory | EffectCategory
+export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = ['navigation']
+
+export type PresetCategory = ChoiceCategory | EffectCategory | ComponentCategory
 
 export function resolveEffects(contract: { effects?: Effects }): Effects {
   if (!contract.effects) {
@@ -887,6 +906,15 @@ export function resolveEffects(contract: { effects?: Effects }): Effects {
     hover: contract.effects.hover ?? DEFAULT_EFFECTS.hover,
     pointer: contract.effects.pointer ?? DEFAULT_EFFECTS.pointer,
     entrance: contract.effects.entrance ?? DEFAULT_EFFECTS.entrance
+  }
+}
+
+export function resolveComponents(contract: { components?: Components }): Components {
+  if (!contract.components) {
+    return DEFAULT_COMPONENTS
+  }
+  return {
+    navigation: contract.components.navigation ?? DEFAULT_COMPONENTS.navigation
   }
 }
 

@@ -105,3 +105,24 @@ describe('effects stylesheet', () => {
     expect(parseMessage({ ...base, effectsCss: 'x'.repeat(65_537) })).toBeUndefined()
   })
 })
+
+
+describe('components stylesheet', () => {
+  const base = {
+    v: 1,
+    type: 'sp-design:apply',
+    contractHash: 'sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3',
+    tokens: {},
+    darkTokens: {}
+  }
+
+  it('accepts a bounded CSS string', () => {
+    const parsed = parseMessage({ ...base, componentsCss: '[data-sp-nav]{color:red}' })
+    expect(parsed).toMatchObject({ componentsCss: '[data-sp-nav]{color:red}' })
+  })
+
+  it('rejects a non-string or oversized stylesheet', () => {
+    expect(parseMessage({ ...base, componentsCss: 1 })).toBeUndefined()
+    expect(parseMessage({ ...base, componentsCss: 'x'.repeat(65_537) })).toBeUndefined()
+  })
+})

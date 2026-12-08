@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { ChoiceCategory, EffectCategory } from '@sp-labs/design-core'
+import type { ChoiceCategory, ComponentCategory, EffectCategory } from '@sp-labs/design-core'
 import type { Editor } from '../state/contract'
 
 const props = defineProps<{
@@ -39,14 +39,20 @@ const CATEGORY_LABELS: Record<string, string> = {
   surface: 'Surface',
   hover: 'Hover',
   pointer: 'Pointer',
-  entrance: 'Element motion'
+  entrance: 'Element motion',
+  navigation: 'Navigation'
 }
 
 const EFFECT_CATEGORIES: readonly EffectCategory[] = ['surface', 'hover', 'pointer', 'entrance']
+const COMPONENT_CATEGORIES: readonly ComponentCategory[] = ['navigation']
 
 const rows = computed(() => {
   const base = (Object.keys(CATEGORY_LABELS) as ChoiceCategory[])
-    .filter((category) => !EFFECT_CATEGORIES.includes(category as EffectCategory))
+    .filter(
+      (category) =>
+        !EFFECT_CATEGORIES.includes(category as EffectCategory) &&
+        !COMPONENT_CATEGORIES.includes(category as ComponentCategory)
+    )
     .map((category) => {
       const preset = props.editor.presetFor(category)
       const step = props.editor.choice(category).step
@@ -65,7 +71,15 @@ const rows = computed(() => {
       }))
     : []
 
-  return [...base, ...effects]
+  const components = props.editor.state.contract.components
+    ? COMPONENT_CATEGORIES.map((category) => ({
+        category: CATEGORY_LABELS[category] ?? category,
+        label: props.editor.componentPresetFor(category)?.label ?? 'Unknown',
+        detail: 'selected'
+      }))
+    : []
+
+  return [...base, ...effects, ...components]
 })
 
 const lockValid = computed(() => props.editor.isLocked())

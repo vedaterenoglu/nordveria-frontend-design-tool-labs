@@ -149,6 +149,33 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     .poll(async () => pointerCard.evaluate((element) => element.style.getPropertyValue('--sp-pointer-x')))
     .not.toBe('')
 
+  const navbar = frame.locator('[data-sp-nav]')
+  const navItem = frame.locator('[data-sp-nav-item]').first()
+
+  await page.locator('label:has(input[name="navigation"][value="glass-gradient"])').click()
+  await expect
+    .poll(async () => navbar.evaluate((element) => getComputedStyle(element).backgroundImage))
+    .toContain('linear-gradient')
+  await expect
+    .poll(async () => navbar.evaluate((element) => getComputedStyle(element).backdropFilter))
+    .toContain('blur')
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).cursor))
+    .toBe('pointer')
+
+  await navItem.hover()
+  await expect
+    .poll(async () => navItem.evaluate((element) => getComputedStyle(element).transform))
+    .not.toBe('none')
+  await expect
+    .poll(async () => navItem.evaluate((element) => element.style.getPropertyValue('--sp-pointer-x')))
+    .not.toBe('')
+  await expect
+    .poll(async () =>
+      navItem.evaluate((element) => getComputedStyle(element, '::after').backgroundImage)
+    )
+    .toContain('radial-gradient')
+
   const slider = page.locator('input[aria-label="Spacing scale"]')
   await slider.evaluate((element) => {
     const input = element as HTMLInputElement
@@ -165,6 +192,7 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
   await expect(page.locator('.banner')).toContainText('Locked', { timeout: 30_000 })
   await expect(page.locator('.receipt')).toContainText('design/generated.css')
   await expect(page.locator('.receipt')).toContainText('design/effects.css')
+  await expect(page.locator('.receipt')).toContainText('design/components.css')
   await expect(page.locator('.receipt')).toContainText('Locked at')
 
   expect(runCheck()).toMatchObject({ status: 0 })

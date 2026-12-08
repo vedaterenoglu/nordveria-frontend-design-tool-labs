@@ -1,11 +1,13 @@
 <template>
   <UApp>
-    <header class="fixture-bar">
-      <NuxtLink to="/" class="fixture-brand">Fixture</NuxtLink>
-      <nav class="fixture-nav">
-        <NuxtLink to="/">Overview</NuxtLink>
-        <NuxtLink to="/form">Form</NuxtLink>
-      </nav>
+    <header data-sp-nav>
+      <div class="fixture-bar">
+        <NuxtLink to="/" class="fixture-brand" data-sp-nav-item>Fixture</NuxtLink>
+        <nav class="fixture-nav">
+          <NuxtLink to="/" data-sp-nav-item>Overview</NuxtLink>
+          <NuxtLink to="/form" data-sp-nav-item>Form</NuxtLink>
+        </nav>
+      </div>
     </header>
     <main class="fixture-main" data-sp-surface>
       <NuxtPage />

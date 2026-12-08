@@ -1,9 +1,10 @@
 {
   "contractHash": "sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3",
   "generator": "@sp-labs/design-cli@0.0.0",
-  "builtAt": "2026-12-08T18:38:28.277Z",
+  "builtAt": "2026-12-08T20:27:46.461Z",
   "artifacts": {
-    "design/DESIGN.md": "sha256:af589dad43b1fd5770805c15d9196adf07ed761797288b2e77eb16d253bb58f4",
+    "design/DESIGN.md": "sha256:3dc7a0ae84e6bf2d2dbe0faddcbc8ea4151e8f5db600cfe1eeb8a084e9ec1253",
+    "design/components.css": "sha256:caa00013ca559246879b8baa2fd469ca9d9106a0750f5eb23f3f3369076eb4ee",
     "design/effects.css": "sha256:8240fef34b9d90985d000a0c8ccd76b8071a9756911750496ca24fc4309c902d",
     "design/generated.app-config.ts": "sha256:36a9b31d90d0e1ed0dd8ce98a66e627140778a5d3a24ecc7c218cf5b35897189",
     "design/generated.css": "sha256:6eb251243f2f60721105013e1850467a44e6e33c8e6025e35b69010377887778"

@@ -13,6 +13,7 @@ describe('buildApplyMessage', () => {
     expect(message.darkTokens['--ui-bg']).toBe('#020617')
     expect(message.theme).toBe('dark')
     expect(message.effectsCss).toContain('No effects are enabled')
+    expect(message.componentsCss).toContain('button:not(:disabled)')
   })
 
   it('reflects the selected theme', () => {
