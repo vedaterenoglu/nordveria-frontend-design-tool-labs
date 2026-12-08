@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { ChoiceCategory } from '@sp-labs/design-core'
+import type { ChoiceCategory, EffectCategory } from '@sp-labs/design-core'
 import type { Editor } from '../state/contract'
 
 const props = defineProps<{
@@ -28,27 +28,45 @@ const hasLock = computed(() => props.editor.state.contract.lock !== undefined)
 const changed = computed(() => props.editor.changedCategories())
 const summary = computed(() => props.editor.summary())
 
-const CATEGORY_LABELS: Record<ChoiceCategory, string> = {
+const CATEGORY_LABELS: Record<string, string> = {
   palette: 'Palette',
   typography: 'Typography',
   spacing: 'Spacing',
   density: 'Density',
   radius: 'Corners',
   motion: 'Motion',
-  shell: 'Shell'
+  shell: 'Shell',
+  surface: 'Surface',
+  hover: 'Hover',
+  pointer: 'Pointer',
+  entrance: 'Element motion'
 }
 
-const rows = computed(() =>
-  (Object.keys(CATEGORY_LABELS) as ChoiceCategory[]).map((category) => {
-    const preset = props.editor.presetFor(category)
-    const step = props.editor.choice(category).step
-    return {
-      category: CATEGORY_LABELS[category],
-      label: preset?.label ?? 'Unknown',
-      detail: step === undefined ? '' : `step ${step + 1}`
-    }
-  })
-)
+const EFFECT_CATEGORIES: readonly EffectCategory[] = ['surface', 'hover', 'pointer', 'entrance']
+
+const rows = computed(() => {
+  const base = (Object.keys(CATEGORY_LABELS) as ChoiceCategory[])
+    .filter((category) => !EFFECT_CATEGORIES.includes(category as EffectCategory))
+    .map((category) => {
+      const preset = props.editor.presetFor(category)
+      const step = props.editor.choice(category).step
+      return {
+        category: CATEGORY_LABELS[category] ?? category,
+        label: preset?.label ?? 'Unknown',
+        detail: step === undefined ? '' : `step ${step + 1}`
+      }
+    })
+
+  const effects = props.editor.state.contract.effects
+    ? EFFECT_CATEGORIES.map((category) => ({
+        category: CATEGORY_LABELS[category] ?? category,
+        label: props.editor.effectPresetFor(category)?.label ?? 'Unknown',
+        detail: 'selected'
+      }))
+    : []
+
+  return [...base, ...effects]
+})
 
 const lockValid = computed(() => props.editor.isLocked())
 const nothingToLock = computed(() => hasLock.value && lockValid.value && changed.value.length === 0)

@@ -31,6 +31,6 @@ export function makeContract(overrides: Partial<Contract> = {}): Contract {
 
   return {
     ...base,
-    lock: base.lock ?? createLock(base.choices, { lockedAt: '2026-01-01T00:00:00.000Z', lockedBy: 'test' })
+    lock: base.lock ?? createLock(base, { lockedAt: '2026-01-01T00:00:00.000Z', lockedBy: 'test' })
   }
 }

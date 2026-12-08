@@ -92,6 +92,23 @@ describe('lock review', () => {
     expect(button?.attributes('disabled')).toBeUndefined()
   })
 
+  it('shows the selected effect rows with a real detail value', () => {
+    const editor = createEditor(
+      lockedContract({
+        effects: {
+          surface: { id: 'diagonal-bold' },
+          hover: { id: 'lift' },
+          pointer: { id: 'spotlight' },
+          entrance: { id: 'fade-up' }
+        }
+      })
+    )
+    const wrapper = mount(LockReview, { props: { editor, open: true } })
+    const surfaceRow = wrapper.findAll('tbody tr').find((row) => row.text().includes('Surface'))
+    expect(surfaceRow?.text()).toContain('Diagonal, bold')
+    expect(surfaceRow?.text()).toContain('selected')
+  })
+
   it('lists the categories changed since the lock was loaded', () => {
     const editor = createEditor(lockedContract())
     editor.choose('shell', 'wide')

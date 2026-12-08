@@ -24,7 +24,11 @@ describe('control panel', () => {
       'Density',
       'Corners',
       'Motion',
-      'Shell composition'
+      'Shell composition',
+      'Surface',
+      'Hover',
+      'Pointer',
+      'Element motion'
     ])
   })
 
@@ -57,6 +61,24 @@ describe('control panel', () => {
     const slider = wrapper.find('input[aria-label="Corner rounding"]')
     await slider.setValue('2')
     expect(editor.stepOf('radius')).toBe(2)
+  })
+
+  it('selecting an effect updates the contract and summary', async () => {
+    const { editor, wrapper } = mountPanel()
+    await wrapper.find('input[name="surface"][value="diagonal-bold"]').setValue()
+    await wrapper.find('input[name="hover"][value="lift"]').setValue()
+    expect(editor.state.contract.effects?.surface.id).toBe('diagonal-bold')
+    expect(editor.state.contract.effects?.hover.id).toBe('lift')
+    expect(wrapper.find('p.summary').text()).toContain('Diagonal, bold surface')
+    expect(wrapper.find('p.summary').text()).toContain('Lift hover')
+  })
+
+  it('renders a visual preview for each effect control', () => {
+    const { wrapper } = mountPanel()
+    expect(wrapper.find('.surface-swatch').exists()).toBe(true)
+    expect(wrapper.find('.hover-swatch').exists()).toBe(true)
+    expect(wrapper.find('.pointer-swatch').exists()).toBe(true)
+    expect(wrapper.find('.entrance-swatch').exists()).toBe(true)
   })
 
   it('announces the current summary', () => {

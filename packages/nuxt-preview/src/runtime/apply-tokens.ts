@@ -51,6 +51,81 @@ export function applyTokens(
   }
 }
 
+const EFFECTS_STYLE_ATTRIBUTE = 'data-sp-design-effects'
+
+export function applyEffectsCss(document: Document, css: string): void {
+  let style = document.querySelector<HTMLStyleElement>(`style[${EFFECTS_STYLE_ATTRIBUTE}]`)
+  if (css.length === 0) {
+    style?.remove()
+    return
+  }
+  if (!style) {
+    style = document.createElement('style')
+    style.setAttribute(EFFECTS_STYLE_ATTRIBUTE, '')
+    document.head.appendChild(style)
+  }
+  style.textContent = css
+}
+
+export function createPointerTracker(document: Document): () => void {
+  const schedule =
+    typeof requestAnimationFrame === 'function'
+      ? (callback: FrameRequestCallback) => requestAnimationFrame(callback)
+      : (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0)
+  let frame: number | ReturnType<typeof setTimeout> | undefined
+  let target: HTMLElement | null = null
+  let x = 0
+  let y = 0
+
+  function prefersReducedMotion(): boolean {
+    return (
+      typeof matchMedia === 'function' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+  }
+
+  function onPointerMove(event: Event): void {
+    if (prefersReducedMotion()) {
+      return
+    }
+    const pointer = event as MouseEvent
+    const source = pointer.target instanceof Element ? pointer.target : null
+    const element = source?.closest<HTMLElement>('[data-sp-pointer]') ?? null
+    if (!element) {
+      return
+    }
+    target = element
+    x = pointer.clientX
+    y = pointer.clientY
+    if (frame !== undefined) {
+      return
+    }
+    frame = schedule(() => {
+      frame = undefined
+      if (!target) {
+        return
+      }
+      const rect = target.getBoundingClientRect()
+      target.style.setProperty('--sp-pointer-x', `${x - rect.left}px`)
+      target.style.setProperty('--sp-pointer-y', `${y - rect.top}px`)
+    })
+  }
+
+  document.addEventListener('pointermove', onPointerMove, { passive: true })
+
+  return () => {
+    document.removeEventListener('pointermove', onPointerMove)
+    if (frame !== undefined) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(frame as number)
+      } else {
+        clearTimeout(frame as ReturnType<typeof setTimeout>)
+      }
+      frame = undefined
+    }
+  }
+}
+
 export function applyDarkTokens(document: Document, darkTokens: Record<string, string>): void {
   let style = document.querySelector<HTMLStyleElement>(`style[${DARK_STYLE_ATTRIBUTE}]`)
   if (!style) {
@@ -71,6 +146,7 @@ export function createPreviewHandler(options: PreviewHandlerOptions): PreviewHan
   let currentTheme: PreviewTheme | undefined
   let currentTokens: Record<string, string> | undefined
   let currentDarkTokens: Record<string, string> | undefined
+  const stopPointer = createPointerTracker(options.document)
 
   function clearSystemListener(): void {
     if (media && listener) {
@@ -139,6 +215,9 @@ export function createPreviewHandler(options: PreviewHandlerOptions): PreviewHan
       currentTokens = message.tokens
       currentDarkTokens = message.darkTokens
       applyDarkTokens(options.document, message.darkTokens)
+      if (message.effectsCss !== undefined) {
+        applyEffectsCss(options.document, message.effectsCss)
+      }
 
       if (message.theme === undefined) {
         applyTokens(options.root, message.tokens, applied)
@@ -149,6 +228,8 @@ export function createPreviewHandler(options: PreviewHandlerOptions): PreviewHan
     },
     destroy() {
       clearSystemListener()
+      stopPointer()
+      applyEffectsCss(options.document, '')
     }
   }
 }

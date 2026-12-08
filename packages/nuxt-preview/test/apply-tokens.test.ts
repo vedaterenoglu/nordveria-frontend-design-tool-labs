@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   applyDarkTokens,
+  applyEffectsCss,
   applyTokens,
+  createPointerTracker,
   createPreviewHandler,
   createPreviewPoster
 } from '../src/runtime/apply-tokens.js'
@@ -201,5 +203,89 @@ describe('createPreviewPoster', () => {
     )
     post('sp-design:ready')
     expect(sent).toEqual([{ message: { v: 1, type: 'sp-design:ready' }, origin }])
+  })
+})
+
+
+describe('applyEffectsCss', () => {
+  beforeEach(() => {
+    document.head.innerHTML = ''
+  })
+
+  it('creates one effects style element and updates it', () => {
+    applyEffectsCss(document, '[data-sp-hover]{color:red}')
+    applyEffectsCss(document, '[data-sp-hover]{color:blue}')
+    const styles = document.querySelectorAll('style[data-sp-design-effects]')
+    expect(styles).toHaveLength(1)
+    expect(styles[0]?.textContent).toBe('[data-sp-hover]{color:blue}')
+  })
+
+  it('removes the style element when the stylesheet is empty', () => {
+    applyEffectsCss(document, '[data-sp-hover]{color:red}')
+    applyEffectsCss(document, '')
+    expect(document.querySelector('style[data-sp-design-effects]')).toBeNull()
+  })
+})
+
+describe('effects in the preview handler', () => {
+  it('applies the effects stylesheet from the message', () => {
+    const preview = createPreviewHandler({ origin, root: document.documentElement, document })
+    preview.handle({
+      origin,
+      data: { ...message({}), effectsCss: '[data-sp-surface]{background-image:none}' }
+    })
+    expect(document.querySelector('style[data-sp-design-effects]')?.textContent).toContain(
+      '[data-sp-surface]'
+    )
+    preview.destroy()
+  })
+})
+
+describe('createPointerTracker', () => {
+  it('updates the pointer variables for a hooked element', () => {
+    const original = globalThis.requestAnimationFrame
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    }) as typeof requestAnimationFrame
+
+    const target = document.createElement('div')
+    target.setAttribute('data-sp-pointer', '')
+    const child = document.createElement('span')
+    target.appendChild(child)
+    document.body.appendChild(target)
+
+    const stop = createPointerTracker(document)
+    child.dispatchEvent(new MouseEvent('pointermove', { clientX: 12, clientY: 24, bubbles: true }))
+    expect(target.style.getPropertyValue('--sp-pointer-x')).toBe('12px')
+    expect(target.style.getPropertyValue('--sp-pointer-y')).toBe('24px')
+
+    stop()
+    globalThis.requestAnimationFrame = original
+    target.remove()
+  })
+})
+
+
+describe('pointer tracker reduced motion', () => {
+  it('ignores pointer moves when reduced motion is requested', () => {
+    const originalMatchMedia = globalThis.matchMedia
+    globalThis.matchMedia = ((query: string) => ({
+      matches: query.includes('reduced-motion'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined
+    })) as typeof globalThis.matchMedia
+
+    const target = document.createElement('div')
+    target.setAttribute('data-sp-pointer', '')
+    document.body.appendChild(target)
+
+    const stop = createPointerTracker(document)
+    target.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 6, bubbles: true }))
+    expect(target.style.getPropertyValue('--sp-pointer-x')).toBe('')
+
+    stop()
+    globalThis.matchMedia = originalMatchMedia
+    target.remove()
   })
 })

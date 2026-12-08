@@ -1,7 +1,7 @@
 import type { Contract } from './schema.js'
 import { contractSchema } from './schema.js'
-import { PRESET_CATEGORIES, findPreset, stepCount } from './presets.js'
-import { hashChoices } from './hash.js'
+import { EFFECT_CATEGORIES, PRESET_CATEGORIES, findPreset, stepCount } from './presets.js'
+import { hashContract } from './hash.js'
 import type { DesignIssue } from './errors.js'
 
 export type ValidationResult =
@@ -55,7 +55,29 @@ export function validateContract(input: unknown): ValidationResult {
     }
   }
 
-  if (contract.lock && contract.lock.hash !== hashChoices(contract.choices)) {
+  if (contract.effects) {
+    for (const category of EFFECT_CATEGORIES) {
+      const choice = contract.effects[category]
+      const preset = findPreset(category, choice.id)
+      if (!preset) {
+        issues.push({
+          code: 'PRESET_UNKNOWN',
+          path: `effects.${category}.id`,
+          message: `unknown ${category} preset "${choice.id}"`
+        })
+        continue
+      }
+      if (choice.step !== undefined) {
+        issues.push({
+          code: 'PRESET_STEP_UNSUPPORTED',
+          path: `effects.${category}.step`,
+          message: `${category} preset "${choice.id}" has no slider steps`
+        })
+      }
+    }
+  }
+
+  if (contract.lock && contract.lock.hash !== hashContract(contract)) {
     issues.push({
       code: 'LOCK_HASH_MISMATCH',
       path: 'lock.hash',

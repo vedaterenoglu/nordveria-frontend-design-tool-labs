@@ -70,17 +70,16 @@ onMounted(async () => {
     editor.value = createEditor(contract)
     previewUrl.value = url
 
-    watch(
-      () => editor.value?.state.contract.choices,
-      () => {
-        if (!editor.value || saving.value) {
-          return
-        }
-        editor.value.state.dirty = true
-        scheduleSave()
-      },
-      { deep: true }
-    )
+    const markDirty = (): void => {
+      if (!editor.value || saving.value) {
+        return
+      }
+      editor.value.state.dirty = true
+      scheduleSave()
+    }
+
+    watch(() => editor.value?.state.contract.choices, markDirty, { deep: true })
+    watch(() => editor.value?.state.contract.effects, markDirty, { deep: true })
   } catch (error) {
     loadError.value = describe(error)
   } finally {

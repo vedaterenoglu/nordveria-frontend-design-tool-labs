@@ -13,6 +13,8 @@ export interface Adapter {
   generateCss(contract: Contract): GeneratedFile
   generateAppConfig(contract: Contract): GeneratedFile
   generateDesignDoc(contract: Contract): GeneratedFile
+  generateEffectsCss?(contract: Contract): GeneratedFile | undefined
+  generateEffectsJs?(contract: Contract): GeneratedFile | undefined
 }
 
 export interface GenerationResult {
@@ -63,6 +65,14 @@ export function generateAll(
       adapter.generateAppConfig(contract),
       adapter.generateDesignDoc(contract)
     )
+    const effectsCss = adapter.generateEffectsCss?.(contract)
+    if (effectsCss) {
+      files.push(effectsCss)
+    }
+    const effectsJs = adapter.generateEffectsJs?.(contract)
+    if (effectsJs) {
+      files.push(effectsJs)
+    }
   }
 
   const normalized = files

@@ -1,5 +1,5 @@
 <template>
-  <section class="stack">
+  <section class="stack" data-sp-motion>
     <p class="eyebrow">Design contract fixture</p>
     <h1>A real page for the live preview</h1>
     <p class="lede">
@@ -7,10 +7,10 @@
       Nuxt UI components, so the preview is the application, not a mock.
     </p>
     <div class="row">
-      <UButton>Primary action</UButton>
-      <UButton color="neutral" variant="outline">Secondary</UButton>
+      <UButton data-sp-hover>Primary action</UButton>
+      <UButton data-sp-hover color="neutral" variant="outline">Secondary</UButton>
     </div>
-    <UCard>
+    <UCard data-sp-pointer data-sp-hover>
       <template #header>
         <h2 class="card-title">Newsletter</h2>
       </template>

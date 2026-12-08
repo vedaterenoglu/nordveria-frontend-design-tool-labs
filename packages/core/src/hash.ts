@@ -1,5 +1,5 @@
 import { sha256Hex } from './sha256.js'
-import type { Choices } from './schema.js'
+import type { Choices, Contract } from './schema.js'
 
 function sortValue(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -22,6 +22,22 @@ export function canonicalizeChoices(choices: Choices): string {
   return JSON.stringify(sortValue(choices))
 }
 
+export function canonicalize(value: unknown): string {
+  return JSON.stringify(sortValue(value))
+}
+
 export function hashChoices(choices: Choices): string {
   return hashContent(canonicalizeChoices(choices))
+}
+
+/**
+ * Hash a contract's choices. Contracts with an `effects` section hash over both
+ * choices and effects; contracts without one keep the historical choices-only
+ * hash so existing locks remain valid.
+ */
+export function hashContract(contract: Pick<Contract, 'choices' | 'effects'>): string {
+  if (contract.effects === undefined) {
+    return hashChoices(contract.choices)
+  }
+  return hashContent(canonicalize({ choices: contract.choices, effects: contract.effects }))
 }

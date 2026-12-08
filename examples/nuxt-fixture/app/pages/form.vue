@@ -16,7 +16,7 @@
     </UFormField>
 
     <div class="row">
-      <UButton>Send request</UButton>
+      <UButton data-sp-hover>Send request</UButton>
       <UButton color="neutral" variant="ghost">Cancel</UButton>
     </div>
   </section>

@@ -7,7 +7,7 @@
         <NuxtLink to="/form">Form</NuxtLink>
       </nav>
     </header>
-    <main class="fixture-main">
+    <main class="fixture-main" data-sp-surface>
       <NuxtPage />
     </main>
   </UApp>

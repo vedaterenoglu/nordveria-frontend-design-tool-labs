@@ -21,6 +21,7 @@ export interface ApplyMessage {
   tokens: Record<string, string>
   darkTokens: Record<string, string>
   theme?: PreviewTheme
+  effectsCss?: string
 }
 
 export type PreviewMessage = HelloMessage | ReadyMessage | ApplyMessage
@@ -63,13 +64,20 @@ export function parseMessage(data: unknown): PreviewMessage | undefined {
     if (data.theme !== undefined && !PREVIEW_THEMES.includes(data.theme as PreviewTheme)) {
       return undefined
     }
+    if (
+      data.effectsCss !== undefined &&
+      (typeof data.effectsCss !== 'string' || data.effectsCss.length > 65_536)
+    ) {
+      return undefined
+    }
     return {
       v: PROTOCOL_VERSION,
       type: 'sp-design:apply',
       contractHash: data.contractHash,
       tokens: data.tokens,
       darkTokens: data.darkTokens,
-      ...(data.theme === undefined ? {} : { theme: data.theme as PreviewTheme })
+      ...(data.theme === undefined ? {} : { theme: data.theme as PreviewTheme }),
+      ...(data.effectsCss === undefined ? {} : { effectsCss: data.effectsCss })
     }
   }
   return undefined

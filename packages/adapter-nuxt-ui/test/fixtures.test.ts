@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { generateAppConfig, generateCss, generateDesignDoc } from '../src/index.js'
+import { generateAppConfig, generateCss, generateDesignDoc, generateEffectsCss } from '../src/index.js'
 import { makeContract } from './contract.js'
 
 function expected(name: string): string {
@@ -22,5 +22,9 @@ describe('expected fixture artifacts', () => {
 
   it('matches the expected design document byte for byte', () => {
     expect(generateDesignDoc(makeContract()).content).toBe(expected('DESIGN.md'))
+  })
+
+  it('matches the expected effects stylesheet byte for byte', () => {
+    expect(generateEffectsCss(makeContract()).content).toBe(expected('effects.css'))
   })
 })

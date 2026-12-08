@@ -22,7 +22,15 @@ versioned in the repository and never edited by hand while the dashboard is open
     "generatedCss": "design/generated.css",
     "generatedAppConfig": "design/generated.app-config.ts",
     "designDoc": "design/DESIGN.md",
-    "lockFile": "design/lock.json"
+    "lockFile": "design/lock.json",
+    "effectsCss": "design/effects.css",
+    "effectsJs": "design/effects.js"
+  },
+  "effects": {
+    "surface": { "id": "flat" },
+    "hover": { "id": "none" },
+    "pointer": { "id": "none" },
+    "entrance": { "id": "none" }
   },
   "checks": {
     "scanHardcodedColors": false,
@@ -41,6 +49,7 @@ versioned in the repository and never edited by hand while the dashboard is open
 - Every object is strict: unknown keys are rejected.
 - Paths are repository-relative and may not be absolute or contain `..`.
 - `lock` is optional. `build` and `check` require it.
+- `paths.effectsCss` and `paths.effectsJs` are optional and default to the two files shown.
 
 ## Preset ids
 
@@ -54,15 +63,40 @@ versioned in the repository and never edited by hand while the dashboard is open
 | `motion` | `none`, `subtle`, `expressive` | none |
 | `shell` | `centered`, `wide`, `sidebar` | none |
 
+### Effects (optional)
+
+| Category | Ids | Meaning |
+| --- | --- | --- |
+| `surface` | `flat`, `diagonal-soft`, `diagonal-bold` | A smooth diagonal gradient wash from one corner, stronger in dark mode; never lines or stripes. |
+| `hover` | `none`, `lift`, `tint` | Response of opted-in elements on a hovering pointer. |
+| `pointer` | `none`, `spotlight` | A soft highlight that follows the pointer over opted-in surfaces. |
+| `entrance` | `none`, `fade-up`, `reveal` | Element-level entrance motion. |
+
+`effects` is optional. Contracts without it keep their previous hash and generate an inert
+`effects.css`; the defaults are `flat`, `none`, `none`, `none`.
+
+### Effect hooks
+
+Pages opt in with four attributes; the generated CSS decides the behaviour, so the same markup works
+in every framework:
+
+| Attribute | Opt in |
+| --- | --- |
+| `data-sp-surface` | The page wrapper or section that should carry the surface treatment. |
+| `data-sp-hover` | Buttons, cards, and other interactive surfaces. |
+| `data-sp-pointer` | The surface where the pointer spotlight should appear. |
+| `data-sp-motion` | Sections that should animate on entrance. |
+
 Only `spacing` and `radius` accept a `step`. A step on any other category is rejected with
 `PRESET_STEP_UNSUPPORTED`; an out-of-range step is rejected with `PRESET_STEP_OUT_OF_RANGE`.
 
 ## Lock semantics
 
-- The lock hash covers **choices only**, canonicalized with sorted keys, so two orders of the same
-  choices produce the same hash.
+- The lock hash covers the choices, plus `effects` when that section exists, canonicalized with
+  sorted keys. Contracts without `effects` keep the historical choices-only hash.
 - `lockedAt` and `lockedBy` are metadata and are not hashed.
-- Changing any choice after locking produces `LOCK_HASH_MISMATCH` until the contract is re-locked.
+- Changing any choice or effect after locking produces `LOCK_HASH_MISMATCH` until the contract is
+  re-locked.
 - Re-locking is a human action through the dashboard review, which requires an explicit
   confirmation when a lock already exists.
 - `lock.json` records the contract hash, the generator version, the build time, and the hash of
@@ -75,6 +109,8 @@ Only `spacing` and `radius` accept a `step`. A step on any other category is rej
 | `generated.css` | `:root` token layer, dark overrides, reduced-motion override, Nuxt UI variables. |
 | `generated.app-config.ts` | `ui.colors` fragment to merge into `app.config.ts`. |
 | `DESIGN.md` | Human and agent-readable choices, resolved values, rules, and commands. |
+| `effects.css` | Surface, hover, pointer, and entrance rules keyed to the four attribute hooks. |
+| `effects.js` | Optional dependency-free pointer tracker, emitted only for the spotlight. |
 
 Generation is deterministic: the same locked contract produces identical bytes. Line endings are
 normalized to `\n` and files end with a single newline.

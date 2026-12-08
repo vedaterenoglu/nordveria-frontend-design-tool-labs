@@ -21,7 +21,7 @@ dashboard (127.0.0.1:4317)
   │  selection change
   ├─► POST /api/contract ─────────────► design/contract.json (draft, unlocked)
   ├─► postMessage(sp-design:apply) ───► Nuxt app iframe (dev only)
-  │                                        └─► tokens applied to documentElement
+  │                                        └─► tokens, theme, and effects CSS applied
   └─► POST /api/lock ─────────────────► lock + generate + lock.json
                                           │
 CI / validate:all ─► sp-design check ─────┘
@@ -31,17 +31,30 @@ CI / validate:all ─► sp-design check ─────┘
 
 Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:apply`.
 
-- The dashboard sends `apply` with the contract hash, light tokens, dark tokens, and an optional
-  theme (`system`, `light`, or `dark`), throttled to one message per animation frame. A message
-  without `theme` leaves the current mode untouched.
+- The dashboard sends `apply` with the contract hash, light tokens, dark tokens, an optional theme
+  (`system`, `light`, or `dark`), and the generated effects stylesheet, throttled to one message per
+  animation frame. A message without `theme` leaves the current mode untouched; a message without
+  `effectsCss` leaves the injected effects alone.
 - The theme switch in the preview toolbar is the rightmost control; `system` follows the
   `prefers-color-scheme` media query, and the bridge re-applies on media changes while it is active.
 - The module accepts messages **only** from the configured dashboard origin, applies light tokens
-  inline, writes dark tokens into one `<style data-sp-design-dark>` block, removes properties that
-  disappear from the next apply, and replies with `ready`.
+  inline, writes dark tokens into one `<style data-sp-design-dark>` block, injects the effects into
+  one `<style data-sp-design-effects>` element, removes properties that disappear from the next
+  apply, and replies with `ready`.
+- A passive pointer tracker updates the spotlight variables for `[data-sp-pointer]` elements; it is
+  inactive under `prefers-reduced-motion: reduce`.
 - The dashboard accepts `ready` **only** from the iframe's window and the configured origin.
 - The module registers nothing when `nuxt.options.dev` is false, and the production build is
   verified to contain no preview markers.
+
+## Effects stay framework-agnostic
+
+The contract stores four effect choices; the adapter emits plain CSS keyed to stable attributes
+(`data-sp-surface`, `data-sp-hover`, `data-sp-pointer`, `data-sp-motion`) plus an optional tiny
+script for the pointer spotlight. No framework component, runtime, or dependency is involved, so a
+future adapter inherits the same behaviour by generating the same stylesheet. Hover rules are
+limited to `@media (hover: hover)`, and all motion is disabled under `prefers-reduced-motion`. The
+diagonal surface is a smooth gradient wash, not a repeating pattern.
 
 ## Why the dashboard cannot be a simple iframe theme
 

@@ -1,9 +1,13 @@
 import type { Contract, GeneratedFile } from '@sp-labs/design-core'
 import { resolveDesign } from './token-map.js'
+import { findPreset, resolveEffects } from '@sp-labs/design-core'
 
 export function generateDesignDoc(contract: Contract): GeneratedFile {
   const design = resolveDesign(contract)
   const { palette, typography, spacing, density, radius, motion, shell } = design
+  const effects = resolveEffects(contract)
+  const effectLabel = (category: 'surface' | 'hover' | 'pointer' | 'entrance'): string =>
+    findPreset(category, effects[category].id)?.label ?? effects[category].id
   const rows: (readonly [string, string, string])[] = [
     ['Palette', palette.label, palette.summary],
     ['Typography', typography.label, typography.summary],
@@ -41,11 +45,25 @@ export function generateDesignDoc(contract: Contract): GeneratedFile {
     `- Motion: fast ${motion.fastMs}ms, normal ${motion.normalMs}ms, easing ${motion.easing}`,
     `- Container: ${shell.containerMaxPx}px, header ${shell.headerHeightPx}px, navigation ${shell.navigation}`,
     '',
+    '## Effects',
+    '',
+    `- Surface: ${effectLabel('surface')} — add \`data-sp-surface\` to the page wrapper.`,
+    `- Hover: ${effectLabel('hover')} — add \`data-sp-hover\` to interactive cards and buttons.`,
+    `- Pointer: ${effectLabel('pointer')} — add \`data-sp-pointer\` to the surfaces that should react.` +
+      (effects.pointer.id === 'spotlight'
+        ? ` Include \`${contract.paths.effectsJs ?? 'design/effects.js'}\` for pointer-follow.`
+        : ''),
+    `- Element motion: ${effectLabel('entrance')} — add \`data-sp-motion\` to sections that should enter.`,
+    '',
+    'Hover styles apply only on devices with a hovering pointer, and all motion is disabled under',
+    '`prefers-reduced-motion: reduce`. The hooks are the same in every framework; the generated',
+    '`effects.css` contains only plain CSS.',
+    '',
     '## Rules for every agent',
     '',
     '1. Use Nuxt UI components for every button, input, select, card, and table. Do not hand-roll raw `<button>` or `<input>` elements.',
     '2. Reference `--sp-*` tokens and Nuxt UI variables instead of literal colors, spacing values, radii, or durations.',
-    '3. Do not edit `generated.css`, `generated.app-config.ts`, or this file by hand. Change the choices through the dashboard and re-lock.',
+    '3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, or this file by hand. Change the choices through the dashboard and re-lock.',
     '4. Keep light and dark modes working; the generated variables define both.',
     '5. Respect the reduced-motion override; never animate beyond `--sp-motion-*` values.',
     '',

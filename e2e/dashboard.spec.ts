@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
@@ -9,14 +9,6 @@ const fixture = path.join(root, 'examples/nuxt-fixture')
 const designDir = path.join(fixture, 'design')
 const bin = path.join(root, 'packages/cli/dist/bin.js')
 const previewFile = path.join(designDir, 'preview.json')
-const trackedFiles = [
-  'contract.json',
-  'DESIGN.md',
-  'generated.app-config.ts',
-  'generated.css',
-  'lock.json'
-]
-
 const saved = new Map<string, string>()
 
 function runCheck(): { status: number; stderr: string } {
@@ -33,15 +25,20 @@ function runCheck(): { status: number; stderr: string } {
 }
 
 test.beforeAll(() => {
-  for (const name of trackedFiles) {
+  for (const name of readdirSync(designDir)) {
     const file = path.join(designDir, name)
-    if (existsSync(file)) {
+    if (name !== 'preview.json' && statSync(file).isFile()) {
       saved.set(name, readFileSync(file, 'utf8'))
     }
   }
 })
 
 test.afterAll(() => {
+  for (const name of readdirSync(designDir)) {
+    if (name !== 'preview.json' && !saved.has(name)) {
+      rmSync(path.join(designDir, name))
+    }
+  }
   for (const [name, content] of saved) {
     writeFileSync(path.join(designDir, name), content)
   }
@@ -95,6 +92,33 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
     .toBe('rgb(37, 99, 235)')
 
+  const surface = frame.locator('main.fixture-main')
+  const pointerCard = frame.locator('[data-sp-pointer]')
+
+  await page.locator('label:has(input[name="surface"][value="diagonal-bold"])').click()
+  await expect
+    .poll(async () => surface.evaluate((element) => getComputedStyle(element).backgroundImage))
+    .toContain('linear-gradient')
+  const surfaceImage = await surface.evaluate((element) => getComputedStyle(element).backgroundImage)
+  expect(surfaceImage).not.toContain('repeating-linear-gradient')
+
+  await page.locator('label:has(input[name="hover"][value="lift"])').click()
+  await primaryButton.hover()
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).transform))
+    .not.toBe('none')
+
+  await page.locator('label:has(input[name="entrance"][value="fade-up"])').click()
+  await expect
+    .poll(async () => stack.evaluate((element) => getComputedStyle(element).animationName))
+    .toContain('sp-fade-up')
+
+  await page.locator('label:has(input[name="pointer"][value="spotlight"])').click()
+  await pointerCard.hover({ position: { x: 20, y: 20 } })
+  await expect
+    .poll(async () => pointerCard.evaluate((element) => element.style.getPropertyValue('--sp-pointer-x')))
+    .not.toBe('')
+
   const slider = page.locator('input[aria-label="Spacing scale"]')
   await slider.evaluate((element) => {
     const input = element as HTMLInputElement
@@ -110,6 +134,7 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
   await page.getByRole('button', { name: 'Re-lock contract' }).click()
   await expect(page.locator('.banner')).toContainText('Locked', { timeout: 30_000 })
   await expect(page.locator('.receipt')).toContainText('design/generated.css')
+  await expect(page.locator('.receipt')).toContainText('design/effects.css')
   await expect(page.locator('.receipt')).toContainText('Locked at')
 
   expect(runCheck()).toMatchObject({ status: 0 })

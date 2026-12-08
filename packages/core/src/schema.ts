@@ -24,7 +24,9 @@ export const pathsSchema = z.strictObject({
   generatedCss: relativePathSchema,
   generatedAppConfig: relativePathSchema,
   designDoc: relativePathSchema,
-  lockFile: relativePathSchema
+  lockFile: relativePathSchema,
+  effectsCss: relativePathSchema.optional(),
+  effectsJs: relativePathSchema.optional()
 })
 export type ContractPaths = z.infer<typeof pathsSchema>
 
@@ -48,6 +50,22 @@ export const choicesSchema = z.strictObject({
 export type Choices = z.infer<typeof choicesSchema>
 export type ChoiceCategory = keyof Choices
 
+export const effectsSchema = z.strictObject({
+  surface: choiceSchema,
+  hover: choiceSchema,
+  pointer: choiceSchema,
+  entrance: choiceSchema
+})
+export type Effects = z.infer<typeof effectsSchema>
+export type EffectCategory = keyof Effects
+
+export const DEFAULT_EFFECTS: Effects = {
+  surface: { id: 'flat' },
+  hover: { id: 'none' },
+  pointer: { id: 'none' },
+  entrance: { id: 'none' }
+}
+
 export const lockSchema = z.strictObject({
   hash: z.string().regex(/^sha256:[0-9a-f]{64}$/, 'lock hash must be sha256:<64 hex characters>'),
   lockedAt: z.string().min(1),
@@ -59,6 +77,7 @@ export const contractSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   project: z.strictObject({ name: z.string().min(1) }),
   choices: choicesSchema,
+  effects: effectsSchema.optional(),
   paths: pathsSchema,
   checks: checksSchema,
   lock: lockSchema.optional()

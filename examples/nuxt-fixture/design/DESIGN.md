@@ -30,11 +30,22 @@ Contract hash: sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62e
 - Motion: fast 120ms, normal 200ms, easing cubic-bezier(0.2, 0, 0, 1)
 - Container: 896px, header 64px, navigation inline
 
+## Effects
+
+- Surface: Flat — add `data-sp-surface` to the page wrapper.
+- Hover: None — add `data-sp-hover` to interactive cards and buttons.
+- Pointer: None — add `data-sp-pointer` to the surfaces that should react.
+- Element motion: None — add `data-sp-motion` to sections that should enter.
+
+Hover styles apply only on devices with a hovering pointer, and all motion is disabled under
+`prefers-reduced-motion: reduce`. The hooks are the same in every framework; the generated
+`effects.css` contains only plain CSS.
+
 ## Rules for every agent
 
 1. Use Nuxt UI components for every button, input, select, card, and table. Do not hand-roll raw `<button>` or `<input>` elements.
 2. Reference `--sp-*` tokens and Nuxt UI variables instead of literal colors, spacing values, radii, or durations.
-3. Do not edit `generated.css`, `generated.app-config.ts`, or this file by hand. Change the choices through the dashboard and re-lock.
+3. Do not edit `generated.css`, `generated.app-config.ts`, `effects.css`, `effects.js`, or this file by hand. Change the choices through the dashboard and re-lock.
 4. Keep light and dark modes working; the generated variables define both.
 5. Respect the reduced-motion override; never animate beyond `--sp-motion-*` values.
 

@@ -761,3 +761,87 @@ button.ghost {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
+
+.group-title {
+  margin: 8px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.surface-swatch {
+  width: 44px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background-color: #0f172a;
+}
+
+.surface-flat {
+  background-image: none;
+}
+
+.surface-diagonal-soft {
+  background-image: linear-gradient(135deg, rgba(74, 222, 128, 0.28), transparent 62%);
+}
+
+.surface-diagonal-bold {
+  background-image: linear-gradient(135deg, rgba(74, 222, 128, 0.5), transparent 62%);
+}
+
+.hover-swatch,
+.entrance-swatch {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 13px;
+  transition: transform 160ms ease;
+}
+
+.option:hover .hover-swatch {
+  transform: translateY(-3px);
+}
+
+.pointer-swatch {
+  width: 40px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: radial-gradient(26px circle at 70% 50%, rgba(74, 222, 128, 0.5), transparent 70%), #0f172a;
+}
+
+.entrance-fade-up {
+  animation: sp-preview-up 900ms ease both;
+}
+
+.entrance-reveal {
+  animation: sp-preview-reveal 900ms ease both;
+}
+
+@keyframes sp-preview-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sp-preview-reveal {
+  from {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

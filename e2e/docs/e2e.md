@@ -8,8 +8,12 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
 3. Moving the spacing slider changes the computed row gap of a rendered section.
 4. The theme switch at the right edge drives the real app: Dark changes the computed body
    background and survives a palette change; Light restores the light background.
-5. Re-locking through the review dialog regenerates the artifacts and `sp-design check` exits 0.
-6. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+5. The effects choices reach the app: the diagonal surface changes the wrapper's computed
+   background, hover lifts the primary button, the section animates with `sp-fade-up`, and the
+   spotlight updates `--sp-pointer-x` on the card.
+6. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`,
+   and `sp-design check` exits 0.
+7. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
 
 The test restores the fixture's committed contract and artifacts afterwards.
 

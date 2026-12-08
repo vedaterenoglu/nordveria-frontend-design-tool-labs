@@ -1,5 +1,5 @@
 import type { Choices, Contract, Lock } from './schema.js'
-import { hashChoices } from './hash.js'
+import { hashContract, hashChoices } from './hash.js'
 import { DesignContractError } from './errors.js'
 import type { GeneratedFile } from './generate.js'
 import { normalizeContent } from './generate.js'
@@ -9,16 +9,22 @@ export interface LockOptions {
   lockedBy?: string
 }
 
-export function createLock(choices: Choices, options: LockOptions = {}): Lock {
+type LockSubject = Choices | Pick<Contract, 'choices' | 'effects'>
+
+function hashSubject(subject: LockSubject): string {
+  return 'choices' in subject ? hashContract(subject) : hashChoices(subject)
+}
+
+export function createLock(subject: LockSubject, options: LockOptions = {}): Lock {
   return {
-    hash: hashChoices(choices),
+    hash: hashSubject(subject),
     lockedAt: options.lockedAt ?? new Date().toISOString(),
     lockedBy: options.lockedBy ?? 'sp-design'
   }
 }
 
 export function applyLock(contract: Contract, options: LockOptions = {}): Contract {
-  return { ...contract, lock: createLock(contract.choices, options) }
+  return { ...contract, lock: createLock(contract, options) }
 }
 
 export function verifyLock(contract: Contract): Lock {
@@ -29,7 +35,7 @@ export function verifyLock(contract: Contract): Lock {
       'the contract has no lock; lock it before generating or checking'
     )
   }
-  if (contract.lock.hash !== hashChoices(contract.choices)) {
+  if (contract.lock.hash !== hashContract(contract)) {
     throw new DesignContractError(
       'LOCK_HASH_MISMATCH',
       'lock.hash',

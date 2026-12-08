@@ -35,7 +35,8 @@ The dashboard opens on `http://127.0.0.1:4317`. Every control is a radio, checkb
 there is no field to type a colour or a value. The right side is your real application, themed live
 through the dev-only preview module.
 
-Draft choices are saved automatically. The contract stays unlocked until you review and lock it.
+Draft choices, including the effect choices, are saved automatically. The contract stays unlocked
+until you review and lock it.
 Use the `System / Light / Dark` switch at the right edge of the preview toolbar to judge the design
 in either mode; the chosen mode is re-applied with every change.
 
@@ -46,6 +47,8 @@ In the dashboard, choose **Review and lock**, confirm the choices, and lock. The
 - `design/generated.css` — the token layer (`--sp-*`) and Nuxt UI variables
 - `design/generated.app-config.ts` — the `ui.colors` fragment
 - `design/DESIGN.md` — the rules every agent must follow
+- `design/effects.css` — surface, hover, pointer, and entrance rules
+- `design/effects.js` — the optional pointer tracker, written only for the spotlight
 - `design/lock.json` — the contract hash and artifact hashes
 
 To do the same from the terminal on an already-decided contract:
@@ -71,6 +74,24 @@ export default defineAppConfig({
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "../../../design/generated.css";
+@import "../../../design/effects.css";
+```
+
+Opt in to the chosen effects with attributes; the same attributes work in any framework:
+
+```html
+<main data-sp-surface>
+  <section data-sp-motion>…</section>
+  <button data-sp-hover>Primary</button>
+  <div data-sp-pointer data-sp-hover>Card</div>
+</main>
+```
+
+If you choose the pointer spotlight, copy the generated tracker to the directory your static
+assets are served from (for Nuxt, `public/effects.js`) and include it once:
+
+```html
+<script src="/effects.js" defer></script>
 ```
 
 Add the preview module to `nuxt.config.ts` for live theming during design work:

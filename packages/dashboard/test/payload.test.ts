@@ -12,6 +12,7 @@ describe('buildApplyMessage', () => {
     expect(message.tokens['--ui-color-primary-600']).toBe('#16a34a')
     expect(message.darkTokens['--ui-bg']).toBe('#020617')
     expect(message.theme).toBe('dark')
+    expect(message.effectsCss).toContain('No effects are enabled')
   })
 
   it('reflects the selected theme', () => {

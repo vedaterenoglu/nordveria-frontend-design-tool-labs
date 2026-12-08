@@ -1,4 +1,5 @@
-import type { ChoiceCategory } from './schema.js'
+import type { ChoiceCategory, EffectCategory, Effects } from './schema.js'
+import { DEFAULT_EFFECTS } from './schema.js'
 
 export const SHADES = [
   '50',
@@ -102,6 +103,12 @@ export interface ShellPreset {
   readonly navigation: 'inline' | 'stacked' | 'sidebar'
 }
 
+export interface EffectPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+}
+
 export interface PresetCatalog {
   readonly palette: readonly PalettePreset[]
   readonly typography: readonly TypographyPreset[]
@@ -110,6 +117,10 @@ export interface PresetCatalog {
   readonly radius: readonly RadiusPreset[]
   readonly motion: readonly MotionPreset[]
   readonly shell: readonly ShellPreset[]
+  readonly surface: readonly EffectPreset[]
+  readonly hover: readonly EffectPreset[]
+  readonly pointer: readonly EffectPreset[]
+  readonly entrance: readonly EffectPreset[]
 }
 
 const slate: ShadeScale = {
@@ -440,6 +451,73 @@ export const shellPresets: readonly ShellPreset[] = [
   }
 ]
 
+export const surfacePresets: readonly EffectPreset[] = [
+  {
+    id: 'flat',
+    label: 'Flat',
+    summary: 'A plain surface; no pattern or gradient behind the content.'
+  },
+  {
+    id: 'diagonal-soft',
+    label: 'Diagonal, soft',
+    summary: 'A faint diagonal gradient wash from one corner, strongest in dark mode.'
+  },
+  {
+    id: 'diagonal-bold',
+    label: 'Diagonal, bold',
+    summary: 'A visible diagonal gradient wash from one corner for a more editorial surface.'
+  }
+]
+
+export const hoverPresets: readonly EffectPreset[] = [
+  {
+    id: 'none',
+    label: 'None',
+    summary: 'No hover response beyond the browser default.'
+  },
+  {
+    id: 'lift',
+    label: 'Lift',
+    summary: 'Hovered elements rise slightly and gain a soft shadow.'
+  },
+  {
+    id: 'tint',
+    label: 'Tint',
+    summary: 'Hovered elements pick up a low-alpha wash of the primary colour.'
+  }
+]
+
+export const pointerPresets: readonly EffectPreset[] = [
+  {
+    id: 'none',
+    label: 'None',
+    summary: 'The pointer behaves normally.'
+  },
+  {
+    id: 'spotlight',
+    label: 'Spotlight',
+    summary: 'A soft radial highlight follows the pointer over opted-in surfaces.'
+  }
+]
+
+export const entrancePresets: readonly EffectPreset[] = [
+  {
+    id: 'none',
+    label: 'None',
+    summary: 'Elements appear immediately.'
+  },
+  {
+    id: 'fade-up',
+    label: 'Fade up',
+    summary: 'Elements fade in while rising a short distance.'
+  },
+  {
+    id: 'reveal',
+    label: 'Reveal',
+    summary: 'Elements fade in while scaling slightly from below.'
+  }
+]
+
 export const presets: PresetCatalog = {
   palette: palettePresets,
   typography: typographyPresets,
@@ -447,7 +525,11 @@ export const presets: PresetCatalog = {
   density: densityPresets,
   radius: radiusPresets,
   motion: motionPresets,
-  shell: shellPresets
+  shell: shellPresets,
+  surface: surfacePresets,
+  hover: hoverPresets,
+  pointer: pointerPresets,
+  entrance: entrancePresets
 }
 
 export const PRESET_CATEGORIES: readonly ChoiceCategory[] = [
@@ -460,11 +542,32 @@ export const PRESET_CATEGORIES: readonly ChoiceCategory[] = [
   'shell'
 ]
 
-export function presetIds(category: ChoiceCategory): readonly string[] {
+export const EFFECT_CATEGORIES: readonly EffectCategory[] = [
+  'surface',
+  'hover',
+  'pointer',
+  'entrance'
+]
+
+export type PresetCategory = ChoiceCategory | EffectCategory
+
+export function resolveEffects(contract: { effects?: Effects }): Effects {
+  if (!contract.effects) {
+    return DEFAULT_EFFECTS
+  }
+  return {
+    surface: contract.effects.surface ?? DEFAULT_EFFECTS.surface,
+    hover: contract.effects.hover ?? DEFAULT_EFFECTS.hover,
+    pointer: contract.effects.pointer ?? DEFAULT_EFFECTS.pointer,
+    entrance: contract.effects.entrance ?? DEFAULT_EFFECTS.entrance
+  }
+}
+
+export function presetIds(category: PresetCategory): readonly string[] {
   return presets[category].map((preset) => preset.id)
 }
 
-export function findPreset<C extends ChoiceCategory>(
+export function findPreset<C extends PresetCategory>(
   category: C,
   id: string
 ): PresetCatalog[C][number] | undefined {
@@ -473,7 +576,7 @@ export function findPreset<C extends ChoiceCategory>(
     | undefined
 }
 
-export function stepCount(category: ChoiceCategory, id: string): number {
+export function stepCount(category: PresetCategory, id: string): number {
   if (category === 'spacing') {
     return findPreset('spacing', id)?.scales.length ?? 0
   }
@@ -483,6 +586,6 @@ export function stepCount(category: ChoiceCategory, id: string): number {
   return 1
 }
 
-export function defaultStep(category: ChoiceCategory): number {
+export function defaultStep(category: PresetCategory): number {
   return category === 'spacing' || category === 'radius' ? 1 : 0
 }
