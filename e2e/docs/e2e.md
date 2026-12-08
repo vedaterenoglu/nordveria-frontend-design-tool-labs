@@ -12,7 +12,8 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
    background, hover lifts the primary button, the section animates with `sp-fade-up`, and the
    spotlight updates `--sp-pointer-x` on the card.
 6. Selecting the `violet` palette updates the computed light primary to `#7C3AED` and the dark
-   primary to `#A78BFA`, and the lock flow regenerates the artifacts with that palette.
+   primary to `#A78BFA`; selecting `classic-navy` then updates them to `#1E3A8A` and `#93C5FD`, and
+   the lock flow regenerates the artifacts with the final palette.
 7. Re-locking through the review dialog regenerates the artifacts, including `design/effects.css`,
    and `sp-design check` exits 0.
 8. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.

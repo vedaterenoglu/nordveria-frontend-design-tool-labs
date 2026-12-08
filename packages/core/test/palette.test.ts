@@ -3,7 +3,16 @@ import { palettePresets } from '../src/presets.js'
 import { contrastRatio } from './contrast.js'
 
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const
-const NEW_PALETTES = ['violet', 'royal-purple', 'plum', 'mauve'] as const
+const NEW_PALETTES = [
+  'violet',
+  'royal-purple',
+  'plum',
+  'mauve',
+  'classic-navy',
+  'midnight',
+  'steel-navy',
+  'sapphire'
+] as const
 
 describe('purple palette presets', () => {
   it('keeps the existing palettes and adds the four purple ones', () => {
@@ -13,7 +22,7 @@ describe('purple palette presets', () => {
       expect(ids).toContain(id)
     }
     expect(new Set(ids).size).toBe(ids.length)
-    expect(palettePresets).toHaveLength(7)
+    expect(palettePresets).toHaveLength(11)
   })
 
   it('gives each new palette a complete primary, neutral, and surface set', () => {

@@ -9,7 +9,16 @@ import {
 import { makeContract } from './contract.js'
 
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const
-const NEW_PALETTES = ['violet', 'royal-purple', 'plum', 'mauve'] as const
+const NEW_PALETTES = [
+  'violet',
+  'royal-purple',
+  'plum',
+  'mauve',
+  'classic-navy',
+  'midnight',
+  'steel-navy',
+  'sapphire'
+] as const
 
 function contractFor(paletteId: string) {
   const base = makeContract()
@@ -61,6 +70,14 @@ describe('purple palette generation', () => {
     expect(violet).toContain('rgba(124, 58, 237')
     expect(violet).not.toBe(plum)
     expect(plum).toContain('rgba(126, 34, 206')
+  })
+
+  it('keeps the two blue-family navy palettes visibly different', () => {
+    const classic = generateEffectsCss(contractFor('classic-navy')).content
+    const sapphire = generateEffectsCss(contractFor('sapphire')).content
+    expect(classic).toContain('rgba(30, 58, 138')
+    expect(sapphire).toContain('rgba(29, 78, 216')
+    expect(classic).not.toBe(sapphire)
   })
 
   it('is deterministic for the same palette', () => {

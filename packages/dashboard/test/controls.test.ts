@@ -49,7 +49,7 @@ describe('control panel', () => {
     expect(editor.state.dirty).toBe(true)
   })
 
-  it('offers seven palettes with previews from their scales', () => {
+  it('offers eleven palettes with previews from their scales', () => {
     const { wrapper } = mountPanel()
     const palette = wrapper
       .findAll('fieldset')
@@ -59,7 +59,7 @@ describe('control panel', () => {
       return
     }
 
-    expect(palette.findAll('input[name="palette"]')).toHaveLength(7)
+    expect(palette.findAll('input[name="palette"]')).toHaveLength(11)
     const labels = palette.findAll('.option-label').map((label) => label.text())
     expect(labels).toEqual([
       'Forest Slate',
@@ -68,7 +68,11 @@ describe('control panel', () => {
       'Violet',
       'Royal Purple',
       'Plum',
-      'Mauve'
+      'Mauve',
+      'Classic Navy',
+      'Midnight',
+      'Steel Navy',
+      'Sapphire'
     ])
 
     const violet = palette
@@ -78,6 +82,26 @@ describe('control panel', () => {
     const styleText = styles?.join(' ') ?? ''
     expect(styleText).toMatch(/#8b5cf6|139, 92, 246/)
     expect(styleText).toMatch(/#e4e4e7|228, 228, 231/)
+  })
+
+  it('shows the navy palette swatches from their scales', () => {
+    const { wrapper } = mountPanel()
+    const palette = wrapper
+      .findAll('fieldset')
+      .find((field) => field.find('legend').text() === 'Palette')
+    const navy = palette
+      ?.findAll('label.option')
+      .find((label) => label.find('input').attributes('value') === 'classic-navy')
+    const styleText = navy?.findAll('.swatch').map((swatch) => swatch.attributes('style') ?? '').join(' ')
+    expect(styleText).toMatch(/#60a5fa|96, 165, 250/)
+    expect(styleText).toMatch(/#172554|23, 37, 84/)
+  })
+
+  it('selecting a navy palette updates the summary', async () => {
+    const { editor, wrapper } = mountPanel()
+    await wrapper.find('input[name="palette"][value="classic-navy"]').setValue()
+    expect(editor.state.contract.choices.palette.id).toBe('classic-navy')
+    expect(wrapper.find('p.summary').text()).toContain('Classic Navy palette')
   })
 
   it('selecting a purple palette updates the summary', async () => {

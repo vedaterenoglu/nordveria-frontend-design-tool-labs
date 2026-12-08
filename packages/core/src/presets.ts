@@ -279,6 +279,63 @@ const mauve: ShadeScale = {
   '950': '#241a2b'
 }
 
+
+const classicNavy: ShadeScale = {
+  '50': '#f8fbff',
+  '100': '#eff6ff',
+  '200': '#dbeafe',
+  '300': '#bfdbfe',
+  '400': '#93c5fd',
+  '500': '#60a5fa',
+  '600': '#1e3a8a',
+  '700': '#172554',
+  '800': '#111c44',
+  '900': '#0b1433',
+  '950': '#060d24'
+}
+
+const midnight: ShadeScale = {
+  '50': '#f5f7fc',
+  '100': '#e8ecf6',
+  '200': '#ccd5e9',
+  '300': '#b6c4e0',
+  '400': '#93a7d9',
+  '500': '#6f86c0',
+  '600': '#1e2a55',
+  '700': '#121a38',
+  '800': '#0d1329',
+  '900': '#090d1c',
+  '950': '#050812'
+}
+
+const steelNavy: ShadeScale = {
+  '50': '#f5f8fa',
+  '100': '#e9eff4',
+  '200': '#d3e0e9',
+  '300': '#bccddb',
+  '400': '#9fb3c8',
+  '500': '#7f97ad',
+  '600': '#334e68',
+  '700': '#243b53',
+  '800': '#1c2f42',
+  '900': '#152433',
+  '950': '#0e1822'
+}
+
+const sapphire: ShadeScale = {
+  '50': '#eff6ff',
+  '100': '#dbeafe',
+  '200': '#bfdbfe',
+  '300': '#93c5fd',
+  '400': '#60a5fa',
+  '500': '#3b82f6',
+  '600': '#1d4ed8',
+  '700': '#1e40af',
+  '800': '#1e3a8a',
+  '900': '#172554',
+  '950': '#0f172a'
+}
+
 export const palettePresets: readonly PalettePreset[] = [
   {
     id: 'forest-slate',
@@ -439,6 +496,98 @@ export const palettePresets: readonly PalettePreset[] = [
       text: '#f4f0f6',
       textMuted: '#c7b3d6',
       border: '#2e2633'
+    }
+  },
+  {
+    id: 'classic-navy',
+    label: 'Classic Navy',
+    summary: 'A deep, saturated navy on slate neutrals for trustworthy product brands.',
+    family: 'blue',
+    neutralFamily: 'slate',
+    primary: classicNavy,
+    neutral: slate,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f8fafc',
+      text: '#0f172a',
+      textMuted: '#475569',
+      border: '#e2e8f0'
+    },
+    dark: {
+      bg: '#020617',
+      bgMuted: '#0f172a',
+      text: '#f1f5f9',
+      textMuted: '#94a3b8',
+      border: '#1e293b'
+    }
+  },
+  {
+    id: 'midnight',
+    label: 'Midnight',
+    summary: 'A near-black navy on cool slate neutrals for severe, low-key interfaces.',
+    family: 'indigo',
+    neutralFamily: 'slate',
+    primary: midnight,
+    neutral: slate,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f5f7fc',
+      text: '#0b0f1c',
+      textMuted: '#465166',
+      border: '#e8ecf6'
+    },
+    dark: {
+      bg: '#05060b',
+      bgMuted: '#0f1219',
+      text: '#f4f6fb',
+      textMuted: '#9aa4bd',
+      border: '#1b2135'
+    }
+  },
+  {
+    id: 'steel-navy',
+    label: 'Steel Navy',
+    summary: 'A desaturated blue-gray on gray neutrals for industrial, understated products.',
+    family: 'slate',
+    neutralFamily: 'gray',
+    primary: steelNavy,
+    neutral: gray,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f9fafb',
+      text: '#111827',
+      textMuted: '#4b5563',
+      border: '#e5e7eb'
+    },
+    dark: {
+      bg: '#030712',
+      bgMuted: '#111827',
+      text: '#f9fafb',
+      textMuted: '#9ca3af',
+      border: '#1f2937'
+    }
+  },
+  {
+    id: 'sapphire',
+    label: 'Sapphire',
+    summary: 'A bright royal blue on gray neutrals for vivid, confident interfaces.',
+    family: 'blue',
+    neutralFamily: 'gray',
+    primary: sapphire,
+    neutral: gray,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f9fafb',
+      text: '#111827',
+      textMuted: '#4b5563',
+      border: '#e5e7eb'
+    },
+    dark: {
+      bg: '#030712',
+      bgMuted: '#111827',
+      text: '#f9fafb',
+      textMuted: '#9ca3af',
+      border: '#1f2937'
     }
   }
 ]

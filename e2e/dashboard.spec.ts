@@ -107,6 +107,21 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
     .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
     .toBe('rgb(124, 58, 237)')
 
+  await page.locator('label:has(input[name="palette"][value="classic-navy"])').click()
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(30, 58, 138)')
+
+  await themeSwitch.getByRole('button', { name: 'Dark' }).click()
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(147, 197, 253)')
+
+  await themeSwitch.getByRole('button', { name: 'Light' }).click()
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(30, 58, 138)')
+
   const surface = frame.locator('main.fixture-main')
   const pointerCard = frame.locator('[data-sp-pointer]')
 
