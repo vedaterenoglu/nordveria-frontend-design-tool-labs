@@ -1,0 +1,487 @@
+import type { ChoiceCategory } from './schema.js'
+
+export const SHADES = [
+  '50',
+  '100',
+  '200',
+  '300',
+  '400',
+  '500',
+  '600',
+  '700',
+  '800',
+  '900',
+  '950'
+] as const
+
+export type Shade = (typeof SHADES)[number]
+export type ShadeScale = Record<Shade, string>
+
+export interface PalettePreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly family: string
+  readonly neutralFamily: string
+  readonly primary: ShadeScale
+  readonly neutral: ShadeScale
+  readonly light: SurfaceScale
+  readonly dark: SurfaceScale
+}
+
+export interface SurfaceScale {
+  readonly bg: string
+  readonly bgMuted: string
+  readonly text: string
+  readonly textMuted: string
+  readonly border: string
+}
+
+export interface TypographyPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly displayStack: string
+  readonly bodyStack: string
+  readonly monoStack: string
+  readonly scaleRatio: number
+  readonly baseSizePx: number
+  readonly lineHeight: number
+}
+
+export interface SpacingPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly steps: readonly number[]
+  readonly scales: readonly number[]
+  readonly sectionSpacePx: number
+}
+
+export interface DensityPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly controlHeightPx: number
+  readonly compactHeightPx: number
+  readonly rowHeightPx: number
+  readonly inlineGapPx: number
+  readonly fontScale: number
+}
+
+export interface RadiusVariant {
+  readonly sm: string
+  readonly md: string
+  readonly lg: string
+  readonly panel: string
+}
+
+export interface RadiusPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly variants: readonly RadiusVariant[]
+}
+
+export interface MotionPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly fastMs: number
+  readonly normalMs: number
+  readonly easing: string
+}
+
+export interface ShellPreset {
+  readonly id: string
+  readonly label: string
+  readonly summary: string
+  readonly containerMaxPx: number
+  readonly headerHeightPx: number
+  readonly contentPaddingPx: number
+  readonly navigation: 'inline' | 'stacked' | 'sidebar'
+}
+
+export interface PresetCatalog {
+  readonly palette: readonly PalettePreset[]
+  readonly typography: readonly TypographyPreset[]
+  readonly spacing: readonly SpacingPreset[]
+  readonly density: readonly DensityPreset[]
+  readonly radius: readonly RadiusPreset[]
+  readonly motion: readonly MotionPreset[]
+  readonly shell: readonly ShellPreset[]
+}
+
+const slate: ShadeScale = {
+  '50': '#f8fafc',
+  '100': '#f1f5f9',
+  '200': '#e2e8f0',
+  '300': '#cbd5e1',
+  '400': '#94a3b8',
+  '500': '#64748b',
+  '600': '#475569',
+  '700': '#334155',
+  '800': '#1e293b',
+  '900': '#0f172a',
+  '950': '#020617'
+}
+
+const stone: ShadeScale = {
+  '50': '#fafaf9',
+  '100': '#f5f5f4',
+  '200': '#e7e5e4',
+  '300': '#d6d3d1',
+  '400': '#a8a29e',
+  '500': '#78716c',
+  '600': '#57534e',
+  '700': '#44403c',
+  '800': '#292524',
+  '900': '#1c1917',
+  '950': '#0c0a09'
+}
+
+const green: ShadeScale = {
+  '50': '#f0fdf4',
+  '100': '#dcfce7',
+  '200': '#bbf7d0',
+  '300': '#86efac',
+  '400': '#4ade80',
+  '500': '#22c55e',
+  '600': '#16a34a',
+  '700': '#15803d',
+  '800': '#166534',
+  '900': '#14532d',
+  '950': '#052e16'
+}
+
+const blue: ShadeScale = {
+  '50': '#eff6ff',
+  '100': '#dbeafe',
+  '200': '#bfdbfe',
+  '300': '#93c5fd',
+  '400': '#60a5fa',
+  '500': '#3b82f6',
+  '600': '#2563eb',
+  '700': '#1d4ed8',
+  '800': '#1e40af',
+  '900': '#1e3a8a',
+  '950': '#172554'
+}
+
+const amber: ShadeScale = {
+  '50': '#fffbeb',
+  '100': '#fef3c7',
+  '200': '#fde68a',
+  '300': '#fcd34d',
+  '400': '#fbbf24',
+  '500': '#f59e0b',
+  '600': '#d97706',
+  '700': '#b45309',
+  '800': '#92400e',
+  '900': '#78350f',
+  '950': '#451a03'
+}
+
+export const palettePresets: readonly PalettePreset[] = [
+  {
+    id: 'forest-slate',
+    label: 'Forest Slate',
+    summary: 'A calm green primary on slate neutrals for product and operations interfaces.',
+    family: 'green',
+    neutralFamily: 'slate',
+    primary: green,
+    neutral: slate,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f8fafc',
+      text: '#0f172a',
+      textMuted: '#475569',
+      border: '#e2e8f0'
+    },
+    dark: {
+      bg: '#020617',
+      bgMuted: '#0f172a',
+      text: '#f1f5f9',
+      textMuted: '#94a3b8',
+      border: '#1e293b'
+    }
+  },
+  {
+    id: 'harbor-blue',
+    label: 'Harbor Blue',
+    summary: 'A confident blue primary on slate neutrals for data-heavy applications.',
+    family: 'blue',
+    neutralFamily: 'slate',
+    primary: blue,
+    neutral: slate,
+    light: {
+      bg: '#ffffff',
+      bgMuted: '#f8fafc',
+      text: '#0f172a',
+      textMuted: '#475569',
+      border: '#e2e8f0'
+    },
+    dark: {
+      bg: '#020617',
+      bgMuted: '#0f172a',
+      text: '#f1f5f9',
+      textMuted: '#94a3b8',
+      border: '#1e293b'
+    }
+  },
+  {
+    id: 'studio-amber',
+    label: 'Studio Amber',
+    summary: 'A warm amber primary on stone neutrals for editorial and studio sites.',
+    family: 'amber',
+    neutralFamily: 'stone',
+    primary: amber,
+    neutral: stone,
+    light: {
+      bg: '#fffdf7',
+      bgMuted: '#fafaf9',
+      text: '#1c1917',
+      textMuted: '#57534e',
+      border: '#e7e5e4'
+    },
+    dark: {
+      bg: '#0c0a09',
+      bgMuted: '#1c1917',
+      text: '#fafaf9',
+      textMuted: '#a8a29e',
+      border: '#292524'
+    }
+  }
+]
+
+export const typographyPresets: readonly TypographyPreset[] = [
+  {
+    id: 'public-sans',
+    label: 'Public Sans',
+    summary: 'One workhorse sans in three weights, sized for application interfaces.',
+    displayStack: '"Public Sans", ui-sans-serif, system-ui, sans-serif',
+    bodyStack: '"Public Sans", ui-sans-serif, system-ui, sans-serif',
+    monoStack: '"JetBrains Mono", ui-monospace, monospace',
+    scaleRatio: 1.25,
+    baseSizePx: 16,
+    lineHeight: 1.6
+  },
+  {
+    id: 'editorial-pair',
+    label: 'Editorial pair',
+    summary: 'A serif display face over a neutral sans body for storytelling pages.',
+    displayStack: 'Fraunces, ui-serif, Georgia, serif',
+    bodyStack: '"Public Sans", ui-sans-serif, system-ui, sans-serif',
+    monoStack: '"JetBrains Mono", ui-monospace, monospace',
+    scaleRatio: 1.333,
+    baseSizePx: 17,
+    lineHeight: 1.65
+  },
+  {
+    id: 'grotesk-pair',
+    label: 'Grotesk pair',
+    summary: 'A geometric display face over Inter for dense, technical products.',
+    displayStack: '"Space Grotesk", ui-sans-serif, system-ui, sans-serif',
+    bodyStack: 'Inter, ui-sans-serif, system-ui, sans-serif',
+    monoStack: '"IBM Plex Mono", ui-monospace, monospace',
+    scaleRatio: 1.2,
+    baseSizePx: 16,
+    lineHeight: 1.55
+  }
+]
+
+export const spacingPresets: readonly SpacingPreset[] = [
+  {
+    id: 'four-point-airy',
+    label: 'Four-point, airy',
+    summary: 'A four-pixel base with generous section separation.',
+    steps: [4, 8, 12, 16, 24, 32, 48, 64],
+    scales: [0.875, 1, 1.125, 1.25],
+    sectionSpacePx: 96
+  },
+  {
+    id: 'four-point-comfortable',
+    label: 'Four-point, comfortable',
+    summary: 'A four-pixel base with an even, balanced rhythm.',
+    steps: [4, 8, 12, 16, 20, 24, 32, 48],
+    scales: [0.875, 1, 1.125, 1.25],
+    sectionSpacePx: 72
+  },
+  {
+    id: 'four-point-dense',
+    label: 'Four-point, dense',
+    summary: 'A compact four-pixel base for dashboards and data tables.',
+    steps: [2, 4, 6, 8, 12, 16, 24, 32],
+    scales: [0.875, 1, 1.125, 1.25],
+    sectionSpacePx: 48
+  }
+]
+
+export const densityPresets: readonly DensityPreset[] = [
+  {
+    id: 'compact',
+    label: 'Compact',
+    summary: 'Small controls and tight rows for expert, high-frequency interfaces.',
+    controlHeightPx: 32,
+    compactHeightPx: 28,
+    rowHeightPx: 36,
+    inlineGapPx: 8,
+    fontScale: 0.9375
+  },
+  {
+    id: 'regular',
+    label: 'Regular',
+    summary: 'Standard controls and rows for everyday business applications.',
+    controlHeightPx: 40,
+    compactHeightPx: 32,
+    rowHeightPx: 44,
+    inlineGapPx: 12,
+    fontScale: 1
+  },
+  {
+    id: 'relaxed',
+    label: 'Relaxed',
+    summary: 'Larger controls and airy rows for forms and consumer pages.',
+    controlHeightPx: 48,
+    compactHeightPx: 40,
+    rowHeightPx: 52,
+    inlineGapPx: 16,
+    fontScale: 1.0625
+  }
+]
+
+export const radiusPresets: readonly RadiusPreset[] = [
+  {
+    id: 'sharp',
+    label: 'Sharp',
+    summary: 'Square corners; precise, technical, and print-like.',
+    variants: [
+      { sm: '0', md: '0', lg: '0', panel: '0' },
+      { sm: '2px', md: '2px', lg: '3px', panel: '4px' }
+    ]
+  },
+  {
+    id: 'soft',
+    label: 'Soft',
+    summary: 'Gently rounded corners; friendly without looking playful.',
+    variants: [
+      { sm: '2px', md: '4px', lg: '6px', panel: '8px' },
+      { sm: '4px', md: '6px', lg: '8px', panel: '12px' },
+      { sm: '6px', md: '8px', lg: '12px', panel: '16px' }
+    ]
+  },
+  {
+    id: 'round',
+    label: 'Round',
+    summary: 'Pronounced rounding; soft, consumer-facing, and modern.',
+    variants: [
+      { sm: '8px', md: '12px', lg: '16px', panel: '20px' },
+      { sm: '12px', md: '16px', lg: '24px', panel: '28px' },
+      { sm: '16px', md: '24px', lg: '32px', panel: '40px' }
+    ]
+  }
+]
+
+export const motionPresets: readonly MotionPreset[] = [
+  {
+    id: 'none',
+    label: 'None',
+    summary: 'No decorative movement; state changes appear instantly.',
+    fastMs: 0,
+    normalMs: 0,
+    easing: 'linear'
+  },
+  {
+    id: 'subtle',
+    label: 'Subtle',
+    summary: 'Short, restrained transitions with a standard ease-out curve.',
+    fastMs: 120,
+    normalMs: 200,
+    easing: 'cubic-bezier(0.2, 0, 0, 1)'
+  },
+  {
+    id: 'expressive',
+    label: 'Expressive',
+    summary: 'Slightly longer transitions with a soft, spring-like curve.',
+    fastMs: 160,
+    normalMs: 280,
+    easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+  }
+]
+
+export const shellPresets: readonly ShellPreset[] = [
+  {
+    id: 'centered',
+    label: 'Centered column',
+    summary: 'A centered 896px content column with inline navigation.',
+    containerMaxPx: 896,
+    headerHeightPx: 64,
+    contentPaddingPx: 24,
+    navigation: 'inline'
+  },
+  {
+    id: 'wide',
+    label: 'Wide application',
+    summary: 'A 1024px application frame with inline navigation and roomier gutters.',
+    containerMaxPx: 1024,
+    headerHeightPx: 64,
+    contentPaddingPx: 32,
+    navigation: 'inline'
+  },
+  {
+    id: 'sidebar',
+    label: 'Sidebar workspace',
+    summary: 'A 1280px workspace with stacked navigation and generous gutters.',
+    containerMaxPx: 1280,
+    headerHeightPx: 72,
+    contentPaddingPx: 40,
+    navigation: 'stacked'
+  }
+]
+
+export const presets: PresetCatalog = {
+  palette: palettePresets,
+  typography: typographyPresets,
+  spacing: spacingPresets,
+  density: densityPresets,
+  radius: radiusPresets,
+  motion: motionPresets,
+  shell: shellPresets
+}
+
+export const PRESET_CATEGORIES: readonly ChoiceCategory[] = [
+  'palette',
+  'typography',
+  'spacing',
+  'density',
+  'radius',
+  'motion',
+  'shell'
+]
+
+export function presetIds(category: ChoiceCategory): readonly string[] {
+  return presets[category].map((preset) => preset.id)
+}
+
+export function findPreset<C extends ChoiceCategory>(
+  category: C,
+  id: string
+): PresetCatalog[C][number] | undefined {
+  return presets[category].find((preset) => preset.id === id) as
+    | PresetCatalog[C][number]
+    | undefined
+}
+
+export function stepCount(category: ChoiceCategory, id: string): number {
+  if (category === 'spacing') {
+    return findPreset('spacing', id)?.scales.length ?? 0
+  }
+  if (category === 'radius') {
+    return findPreset('radius', id)?.variants.length ?? 0
+  }
+  return 1
+}
+
+export function defaultStep(category: ChoiceCategory): number {
+  return category === 'spacing' || category === 'radius' ? 1 : 0
+}

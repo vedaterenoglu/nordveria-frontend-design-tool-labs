@@ -1,0 +1,10 @@
+node_modules
+dist
+.output
+.nuxt
+coverage
+playwright-report
+test-results
+*.tgz
+.DS_Store
+*.tsbuildinfo

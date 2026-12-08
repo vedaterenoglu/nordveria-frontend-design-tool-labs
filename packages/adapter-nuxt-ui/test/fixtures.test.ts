@@ -1,0 +1,26 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { generateAppConfig, generateCss, generateDesignDoc } from '../src/index.js'
+import { makeContract } from './contract.js'
+
+function expected(name: string): string {
+  return readFileSync(
+    fileURLToPath(new URL(`./fixtures/expected/${name}`, import.meta.url)),
+    'utf8'
+  )
+}
+
+describe('expected fixture artifacts', () => {
+  it('matches the expected CSS byte for byte', () => {
+    expect(generateCss(makeContract()).content).toBe(expected('generated.css'))
+  })
+
+  it('matches the expected app config byte for byte', () => {
+    expect(generateAppConfig(makeContract()).content).toBe(expected('generated.app-config.ts'))
+  })
+
+  it('matches the expected design document byte for byte', () => {
+    expect(generateDesignDoc(makeContract()).content).toBe(expected('DESIGN.md'))
+  })
+})
