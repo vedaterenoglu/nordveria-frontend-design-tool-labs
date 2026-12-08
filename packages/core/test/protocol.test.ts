@@ -59,3 +59,29 @@ describe('preview protocol', () => {
     expect(parseMessage(undefined)).toBeUndefined()
   })
 })
+
+describe('preview theme', () => {
+  const base = {
+    v: 1,
+    type: 'sp-design:apply',
+    contractHash: 'sha256:58be5f0441cd81efee24e0071cded343f4a4bc0ccbdbccbb6ac814c62eb06cd3',
+    tokens: {},
+    darkTokens: {}
+  }
+
+  it('accepts each supported theme', () => {
+    for (const theme of ['system', 'light', 'dark'] as const) {
+      expect(parseMessage({ ...base, theme })).toMatchObject({ theme })
+    }
+  })
+
+  it('keeps messages without a theme compatible', () => {
+    expect(parseMessage(base)).toEqual(base)
+  })
+
+  it('rejects an unknown or mistyped theme', () => {
+    expect(parseMessage({ ...base, theme: 'blue' })).toBeUndefined()
+    expect(parseMessage({ ...base, theme: 1 })).toBeUndefined()
+    expect(parseMessage({ ...base, theme: null })).toBeUndefined()
+  })
+})

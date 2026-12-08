@@ -731,3 +731,33 @@ button.ghost {
   flex-wrap: wrap;
   gap: 4px 18px;
 }
+
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.theme-switch button {
+  border: 0;
+  background: var(--panel);
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.theme-switch button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}

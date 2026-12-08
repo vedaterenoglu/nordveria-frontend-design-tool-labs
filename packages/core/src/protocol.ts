@@ -10,12 +10,17 @@ export interface ReadyMessage {
   type: 'sp-design:ready'
 }
 
+export type PreviewTheme = 'system' | 'light' | 'dark'
+
+const PREVIEW_THEMES: readonly PreviewTheme[] = ['system', 'light', 'dark']
+
 export interface ApplyMessage {
   v: typeof PROTOCOL_VERSION
   type: 'sp-design:apply'
   contractHash: string
   tokens: Record<string, string>
   darkTokens: Record<string, string>
+  theme?: PreviewTheme
 }
 
 export type PreviewMessage = HelloMessage | ReadyMessage | ApplyMessage
@@ -55,12 +60,16 @@ export function parseMessage(data: unknown): PreviewMessage | undefined {
     if (!isTokenMap(data.tokens) || !isTokenMap(data.darkTokens)) {
       return undefined
     }
+    if (data.theme !== undefined && !PREVIEW_THEMES.includes(data.theme as PreviewTheme)) {
+      return undefined
+    }
     return {
       v: PROTOCOL_VERSION,
       type: 'sp-design:apply',
       contractHash: data.contractHash,
       tokens: data.tokens,
-      darkTokens: data.darkTokens
+      darkTokens: data.darkTokens,
+      ...(data.theme === undefined ? {} : { theme: data.theme as PreviewTheme })
     }
   }
   return undefined

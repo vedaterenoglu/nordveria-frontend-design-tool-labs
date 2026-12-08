@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { toCssVariables } from '@sp-labs/design-adapter-nuxt-ui'
-import type { ApplyMessage } from '@sp-labs/design-core'
+import type { PreviewTheme } from '@sp-labs/design-core'
 import type { Editor } from '../state/contract'
 import { createPreviewSender, type PreviewSender, type PreviewState } from '../preview/bridge'
+import { buildApplyMessage } from '../preview/payload'
 
 type Viewport = 'desktop' | 'tablet' | 'mobile'
 
@@ -12,9 +12,16 @@ const props = defineProps<{
   previewUrl: string | null
 }>()
 
+const THEMES: readonly { id: PreviewTheme; label: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' }
+]
+
 const iframe = ref<HTMLIFrameElement | null>(null)
 const state = ref<PreviewState>('waiting')
 const viewport = ref<Viewport>('desktop')
+const theme = ref<PreviewTheme>('system')
 let sender: PreviewSender | null = null
 
 const targetOrigin = computed(() => {
@@ -40,15 +47,8 @@ const viewportWidth = computed(() => {
   return 0
 })
 
-function payload(): ApplyMessage {
-  const variables = toCssVariables(props.editor.state.contract)
-  return {
-    v: 1,
-    type: 'sp-design:apply',
-    contractHash: props.editor.hash(),
-    tokens: variables.tokens,
-    darkTokens: variables.darkTokens
-  }
+function payload() {
+  return buildApplyMessage(props.editor, theme.value)
 }
 
 function applyNow(): void {
@@ -79,6 +79,9 @@ onMounted(() => {
   })
   window.addEventListener('message', onWindowMessage)
   sender.start()
+  // Send the current tokens immediately: the bridge may have posted its ready
+  // message before this listener existed.
+  applyNow()
 })
 
 onBeforeUnmount(() => {
@@ -94,6 +97,10 @@ watch(
   },
   { deep: true }
 )
+
+watch(theme, () => {
+  applyNow()
+})
 
 function retry(): void {
   sender?.retry()
@@ -117,6 +124,18 @@ function onFrameLoad(): void {
         <button type="button" :class="{ active: viewport === 'mobile' }" :aria-pressed="viewport === 'mobile'" @click="viewport = 'mobile'">Mobile</button>
       </div>
       <button type="button" class="retry" :disabled="!previewUrl" @click="retry">Retry</button>
+      <div class="theme-switch" role="group" aria-label="Preview theme">
+        <button
+          v-for="option in THEMES"
+          :key="option.id"
+          type="button"
+          :class="{ active: theme === option.id }"
+          :aria-pressed="theme === option.id"
+          @click="theme = option.id"
+        >
+          {{ option.label }}
+        </button>
+      </div>
     </header>
 
     <div v-if="previewUrl" class="frame-stage">

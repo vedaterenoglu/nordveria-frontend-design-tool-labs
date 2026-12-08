@@ -59,13 +59,38 @@ test('dashboard choices reach the real Nuxt app and the lock stays enforceable',
   const frame = page.frameLocator('iframe')
   const primaryButton = frame.getByRole('button', { name: 'Primary action' })
   const stack = frame.locator('section.stack')
+  const html = frame.locator('html')
+  const body = frame.locator('body')
+  const themeSwitch = page.locator('.preview-bar .theme-switch')
+
+  await expect(themeSwitch).toBeVisible()
+  const isLastControl = await page
+    .locator('.preview-bar')
+    .evaluate((element) => element.lastElementChild?.classList.contains('theme-switch') ?? false)
+  expect(isLastControl).toBe(true)
 
   await page.locator('label:has(input[name="palette"][value="forest-slate"])').click()
   await expect
     .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
     .toBe('rgb(22, 163, 74)')
 
+  await themeSwitch.getByRole('button', { name: 'Dark' }).click()
+  await expect.poll(async () => html.evaluate((element) => element.classList.contains('dark'))).toBe(true)
+  await expect
+    .poll(async () => body.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(2, 6, 23)')
+
   await page.locator('label:has(input[name="palette"][value="harbor-blue"])').click()
+  await expect
+    .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(96, 165, 250)')
+  await expect.poll(async () => html.evaluate((element) => element.classList.contains('dark'))).toBe(true)
+
+  await themeSwitch.getByRole('button', { name: 'Light' }).click()
+  await expect.poll(async () => html.evaluate((element) => element.classList.contains('dark'))).toBe(false)
+  await expect
+    .poll(async () => body.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(255, 255, 255)')
   await expect
     .poll(async () => primaryButton.evaluate((element) => getComputedStyle(element).backgroundColor))
     .toBe('rgb(37, 99, 235)')

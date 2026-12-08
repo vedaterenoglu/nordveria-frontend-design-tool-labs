@@ -31,8 +31,11 @@ CI / validate:all ─► sp-design check ─────┘
 
 Versioned messages (`v: 1`): `sp-design:hello`, `sp-design:ready`, `sp-design:apply`.
 
-- The dashboard sends `apply` with the contract hash, light tokens, and dark tokens, throttled to
-  one message per animation frame.
+- The dashboard sends `apply` with the contract hash, light tokens, dark tokens, and an optional
+  theme (`system`, `light`, or `dark`), throttled to one message per animation frame. A message
+  without `theme` leaves the current mode untouched.
+- The theme switch in the preview toolbar is the rightmost control; `system` follows the
+  `prefers-color-scheme` media query, and the bridge re-applies on media changes while it is active.
 - The module accepts messages **only** from the configured dashboard origin, applies light tokens
   inline, writes dark tokens into one `<style data-sp-design-dark>` block, removes properties that
   disappear from the next apply, and replies with `ready`.

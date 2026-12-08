@@ -36,6 +36,8 @@ there is no field to type a colour or a value. The right side is your real appli
 through the dev-only preview module.
 
 Draft choices are saved automatically. The contract stays unlocked until you review and lock it.
+Use the `System / Light / Dark` switch at the right edge of the preview toolbar to judge the design
+in either mode; the chosen mode is re-applied with every change.
 
 ## 4. Lock and generate
 

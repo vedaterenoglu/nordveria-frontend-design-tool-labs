@@ -6,8 +6,10 @@ The Playwright test starts the fixture Nuxt app on `127.0.0.1:4170` and the desi
 1. The dashboard connects to the real app through the dev-only preview bridge.
 2. Selecting a palette changes the computed background colour of a rendered primary button.
 3. Moving the spacing slider changes the computed row gap of a rendered section.
-4. Re-locking through the review dialog regenerates the artifacts and `sp-design check` exits 0.
-5. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
+4. The theme switch at the right edge drives the real app: Dark changes the computed body
+   background and survives a palette change; Light restores the light background.
+5. Re-locking through the review dialog regenerates the artifacts and `sp-design check` exits 0.
+6. Editing a generated file makes `check` exit 1 with `ARTIFACT_DRIFT`; restoring it returns to 0.
 
 The test restores the fixture's committed contract and artifacts afterwards.
 

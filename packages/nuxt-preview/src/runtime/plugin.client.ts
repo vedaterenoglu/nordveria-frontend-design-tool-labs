@@ -13,7 +13,7 @@ export default defineNuxtPlugin(() => {
     return
   }
 
-  const handle = createPreviewHandler({
+  const preview = createPreviewHandler({
     origin,
     root: document.documentElement,
     document
@@ -21,7 +21,7 @@ export default defineNuxtPlugin(() => {
   const post = createPreviewPoster(window.parent, origin)
 
   window.addEventListener('message', (event) => {
-    if (handle(event) === 'applied') {
+    if (preview.handle(event) === 'applied') {
       post('sp-design:ready')
     }
   })
