@@ -15,6 +15,9 @@
     "e2e": "pnpm --filter @sp-labs/design-core --filter @sp-labs/design-adapter-nuxt-ui --filter @sp-labs/design-nuxt-preview --filter @sp-labs/design-dashboard --filter @sp-labs/design-cli build && node e2e/prepare.mjs && playwright test -c e2e/playwright.config.ts",
     "validate:all": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e && pnpm pack-test",
     "pack-test": "node scripts/pack-test.mjs",
+    "release:dry": "node scripts/release.mjs --dry-run",
+    "release": "node scripts/release.mjs",
+    "release:verify": "node scripts/release.mjs --verify",
     "changeset": "changeset",
     "version-packages": "changeset version"
   },

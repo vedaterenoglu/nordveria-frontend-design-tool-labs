@@ -298,18 +298,27 @@ with their contract by running `sp-design build` and re-locking instead of editi
 
 ## Release
 
-Releases are tag-driven:
+Releases are tag-driven and automated by `scripts/release.mjs`:
 
 ```sh
-pnpm changeset
-pnpm version-packages
-git add -A && git commit -m "Release vX.Y.Z"
-git tag vX.Y.Z && git push origin main vX.Y.Z
+pnpm changeset      # while implementing a change: choose patch/minor/major
+# commit and merge the change with its changeset
+pnpm release:dry    # preflight + planned versions + full gate, no changes
+pnpm release        # validate, version, commit, tag, push, watch the workflow
+pnpm release:verify # check the last tag's npm versions and staging state
 ```
 
-The `Release` workflow publishes the four public packages from the tag with
-`pnpm -r publish --access public --no-git-checks --provenance`. It requires the `NPM_TOKEN`
-repository secret and `id-token: write` permission for provenance.
+`pnpm release` refuses a dirty tree, a branch other than `main`, a local `main` that differs from
+`origin/main`, an existing tag, or a missing changeset. It runs `pnpm validate:all`, applies
+`changeset version`, commits `Release vX.Y.Z` (signed by your Git configuration), creates the
+annotated tag, pushes `main` and the tag, then waits for the `Release` workflow and verifies the npm
+versions. It never force-pushes.
+
+Publishing stays in GitHub Actions, so npm provenance is produced by GitHub's OIDC identity. The
+workflow requires the `NPM_TOKEN` repository secret and `id-token: write`; no token is read from a
+local file. If npm stages the new versions for approval, `pnpm release` stops and tells you to
+approve them at <https://www.npmjs.com/org/sp-labs> with 2FA, after which `pnpm release:verify`
+confirms the live versions.
 
 ## License
 
