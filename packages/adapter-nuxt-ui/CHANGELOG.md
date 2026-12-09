@@ -1,5 +1,13 @@
 # @sp-labs/design-adapter-nuxt-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- d57567e: Release the automated release command and validate GitHub OIDC trusted publishing with a patch release.
+- Updated dependencies [d57567e]
+  - @sp-labs/design-core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

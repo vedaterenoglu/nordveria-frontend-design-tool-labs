@@ -1,5 +1,11 @@
 # @sp-labs/design-core
 
+## 0.1.1
+
+### Patch Changes
+
+- d57567e: Release the automated release command and validate GitHub OIDC trusted publishing with a patch release.
+
 ## 0.1.0
 
 ### Minor Changes
