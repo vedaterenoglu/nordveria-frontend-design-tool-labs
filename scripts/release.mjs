@@ -10,9 +10,10 @@
  * produced by GitHub's OIDC identity; no npm token is read from this repo.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -155,7 +156,7 @@ function preflight({ fetchFirst = true, requireChangeset = true } = {}) {
 
 function printPlan(tag) {
   log('\n== Plan ==')
-  run('pnpm', ['exec', 'changeset', 'status'])
+  run('pnpm', ['exec', 'changeset', 'status', '--verbose'])
   log(`\nNext tag: ${tag}`)
   log('Steps: validate:all → version-packages → commit → tag → push main + tag → watch Release workflow')
 }
@@ -244,6 +245,23 @@ function tagForCurrentVersions() {
   return tag
 }
 
+function plannedTag() {
+  const directory = mkdtempSync(path.join(tmpdir(), 'sp-release-'))
+  const file = path.join(directory, 'changeset-status.json')
+  run('pnpm', ['exec', 'changeset', 'status', '--output', file])
+  const status = JSON.parse(readFileSync(file, 'utf8'))
+  const versions = (status.releases ?? []).map((release) => release.newVersion).filter(Boolean)
+  if (versions.length === 0) {
+    fail('Could not determine the planned version from changeset status.')
+  }
+  const tag = `v${versions.sort(compareVersions).at(-1)}`
+  const existing = tagExists(tag)
+  if (existing) {
+    fail(`Tag ${tag} already exists (${existing}).`)
+  }
+  return tag
+}
+
 async function main() {
   if (args.has('--help')) {
     log('Usage: node scripts/release.mjs [--dry-run] [--verify] [--yes] [--skip-validate]')
@@ -262,7 +280,7 @@ async function main() {
   }
 
   const changesets = preflight()
-  const nextTag = tagForCurrentVersions()
+  const nextTag = plannedTag()
   printPlan(nextTag)
 
   if (dryRun) {
