@@ -66,6 +66,11 @@ then fetches the current contract, merges the sections the user changed relative
 saves the merged contract with the fresh ETag, and shows a warning banner. Clients that do not send
 `If-Match` keep the previous permissive behaviour.
 
+Merge failures are explicit: if the contract was deleted, or the re-fetch itself fails, the store
+keeps the local edits and shows an error instead of retrying silently, and the autosave path never
+surfaces an unhandled rejection. Edits made while the merged save is in flight are folded into the
+merged contract and saved by one follow-up save, so a late control change is not lost.
+
 ## Effects stay framework-agnostic
 
 The contract stores four effect choices; the adapter emits plain CSS keyed to stable attributes

@@ -117,7 +117,12 @@ export const useContractStore = defineStore('contract', () => {
       debugLog('saved', etag.value)
     } catch (error) {
       if (error instanceof ApiError && error.status === 412) {
-        await mergeFromServer()
+        try {
+          await mergeFromServer()
+        } catch (mergeError) {
+          saveError.value =
+            mergeError instanceof Error ? mergeError.message : 'Conflict merge failed'
+        }
       } else {
         saveError.value = error instanceof Error ? error.message : 'Save failed'
       }
@@ -130,6 +135,115 @@ export const useContractStore = defineStore('contract', () => {
     }
   }
 
+  function cloneContract<T>(value: T): T {
+    return JSON.parse(JSON.stringify(value)) as T
+  }
+
+  function currentMeta(editor: Editor): string {
+    return JSON.stringify({
+      project: editor.state.contract.project,
+      paths: editor.state.contract.paths,
+      checks: editor.state.contract.checks
+    })
+  }
+
+  function applyLocalCategories(merged: Contract, local: Editor, categories: string[]): void {
+    for (const category of categories) {
+      if (category in local.state.contract.choices) {
+        merged.choices[category as keyof typeof merged.choices] = cloneContract(
+          local.state.contract.choices[category as keyof typeof local.state.contract.choices]
+        )
+        continue
+      }
+      if (category in (local.state.contract.effects ?? {})) {
+        merged.effects ??= cloneContract(local.state.contract.effects)
+        if (merged.effects) {
+          ;(merged.effects as Record<string, unknown>)[category] = cloneContract(
+            local.state.contract.effects?.[
+              category as keyof NonNullable<typeof local.state.contract.effects>
+            ]
+          )
+        }
+        continue
+      }
+      if (category in (local.state.contract.components ?? {})) {
+        merged.components ??= cloneContract(local.state.contract.components)
+        if (merged.components) {
+          ;(merged.components as Record<string, unknown>)[category] = cloneContract(
+            local.state.contract.components?.[
+              category as keyof NonNullable<typeof local.state.contract.components>
+            ]
+          )
+        }
+      }
+    }
+  }
+
+  function applyEditsSince(
+    merged: Contract,
+    local: Editor,
+    snapshotJson: string
+  ): boolean {
+    const before = JSON.parse(snapshotJson) as Contract
+    const live = local.state.contract
+    let edited = false
+
+    for (const category of Object.keys(live.choices) as (keyof typeof live.choices)[]) {
+      if (JSON.stringify(live.choices[category]) !== JSON.stringify(before.choices[category])) {
+        merged.choices[category] = cloneContract(live.choices[category])
+        edited = true
+      }
+    }
+    if (live.effects) {
+      merged.effects ??= cloneContract(live.effects)
+      if (merged.effects) {
+        for (const category of Object.keys(live.effects) as (keyof NonNullable<Contract['effects']>)[]) {
+          if (
+            merged.effects &&
+            JSON.stringify(live.effects[category]) !== JSON.stringify(before.effects?.[category])
+          ) {
+            ;(merged.effects as Record<string, unknown>)[category] = cloneContract(
+              live.effects[category]
+            )
+            edited = true
+          }
+        }
+      }
+    }
+    if (live.components) {
+      merged.components ??= cloneContract(live.components)
+      if (merged.components) {
+        for (const category of Object.keys(
+          live.components
+        ) as (keyof NonNullable<Contract['components']>)[]) {
+          if (
+            merged.components &&
+            JSON.stringify(live.components[category]) !==
+              JSON.stringify(before.components?.[category])
+          ) {
+            ;(merged.components as Record<string, unknown>)[category] = cloneContract(
+              live.components[category]
+            )
+            edited = true
+          }
+        }
+      }
+    }
+    if (JSON.stringify(live.project) !== JSON.stringify(before.project)) {
+      merged.project = cloneContract(live.project)
+      edited = true
+    }
+    if (JSON.stringify(live.paths) !== JSON.stringify(before.paths)) {
+      merged.paths = cloneContract(live.paths)
+      edited = true
+    }
+    if (JSON.stringify(live.checks) !== JSON.stringify(before.checks)) {
+      merged.checks = cloneContract(live.checks)
+      edited = true
+    }
+    return edited
+  }
+
   async function mergeFromServer(): Promise<void> {
     if (merging || !editor.value) {
       return
@@ -137,58 +251,45 @@ export const useContractStore = defineStore('contract', () => {
     merging = true
     try {
       const local = editor.value
-      const server = await fetchContract()
-      if (!server.contract) {
+      let server: { contract: Contract | null; etag: string | null }
+      try {
+        server = await fetchContract()
+      } catch {
+        saveError.value =
+          'Could not reload the contract after a conflict; your changes are kept.'
         return
       }
+      if (!server.contract) {
+        saveError.value =
+          'The contract was removed on disk. Your changes are kept in memory; restore or re-create design/contract.json.'
+        return
+      }
+
       const changed = local.changedCategories()
-      const merged = JSON.parse(JSON.stringify(server.contract)) as Contract
-      for (const category of changed) {
-        if (category in local.state.contract.choices) {
-          merged.choices[category as keyof typeof merged.choices] = JSON.parse(
-            JSON.stringify(local.state.contract.choices[category as keyof typeof local.state.contract.choices])
-          )
-        } else if (category in (local.state.contract.effects ?? {})) {
-          merged.effects ??= JSON.parse(JSON.stringify(local.state.contract.effects))
-          if (merged.effects) {
-            ;(merged.effects as Record<string, unknown>)[category] = JSON.parse(
-              JSON.stringify(
-                local.state.contract.effects?.[
-                  category as keyof NonNullable<typeof local.state.contract.effects>
-                ]
-              )
-            )
-          }
-        } else if (category in (local.state.contract.components ?? {})) {
-          merged.components ??= JSON.parse(JSON.stringify(local.state.contract.components))
-          if (merged.components) {
-            ;(merged.components as Record<string, unknown>)[category] = JSON.parse(
-              JSON.stringify(
-                local.state.contract.components?.[
-                  category as keyof NonNullable<typeof local.state.contract.components>
-                ]
-              )
-            )
-          }
-        }
+      const meta = currentMeta(local)
+      const merged = cloneContract(server.contract)
+      applyLocalCategories(merged, local, changed)
+      if (meta !== metaBaseline) {
+        merged.project = cloneContract(local.state.contract.project)
+        merged.paths = cloneContract(local.state.contract.paths)
+        merged.checks = cloneContract(local.state.contract.checks)
       }
-      const localMeta = JSON.stringify({
-        project: local.state.contract.project,
-        paths: local.state.contract.paths,
-        checks: local.state.contract.checks
-      })
-      if (localMeta !== metaBaseline) {
-        merged.project = local.state.contract.project
-        merged.paths = local.state.contract.paths
-        merged.checks = local.state.contract.checks
-      }
+
+      const snapshotBeforeSave = JSON.stringify(local.state.contract)
       try {
         const result = await saveContract(merged, server.etag ?? undefined)
+        // Compare live values against the pre-save snapshot, including a revert
+        // to baseline, so any edit made during the merged save is preserved.
+        const editedDuringSave = applyEditsSince(merged, local, snapshotBeforeSave)
+
         etag.value = result.etag
         hydrate(merged, result.etag)
         conflict.value = 'The contract changed on disk. Your changes were merged and saved.'
         saveError.value = null
         debugLog('merged', result.etag)
+        if (editedDuringSave) {
+          scheduleSave()
+        }
       } catch (error) {
         saveError.value = error instanceof Error ? error.message : 'Merged save failed'
       }

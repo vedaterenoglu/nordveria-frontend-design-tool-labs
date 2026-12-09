@@ -27,6 +27,12 @@ const saveMock = vi.mocked(saveContract)
 const fetchMock = vi.mocked(fetchContract)
 const lockMock = vi.mocked(lockContract)
 
+beforeEach(() => {
+  saveMock.mockReset()
+  fetchMock.mockReset()
+  lockMock.mockReset()
+})
+
 interface PendingSave {
   payload: Contract
   resolve: () => void
@@ -123,5 +129,140 @@ describe('lock safety', () => {
 
     await expect(store.lock()).rejects.toThrow('save failed')
     expect(lockMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('merge failure paths', () => {
+  it('reports a deleted contract and keeps local changes', async () => {
+    saveMock.mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+    fetchMock.mockResolvedValue({ contract: null, etag: null })
+    const { store } = createTestStore(makeContract(), '"etag-1"')
+    store.choose('density', 'compact')
+
+    await expect(store.flush()).resolves.toBeUndefined()
+    expect(store.saveError).toContain('removed on disk')
+    expect(store.contract?.choices.density.id).toBe('compact')
+  })
+
+  it('reports a failed merge re-fetch without rejecting', async () => {
+    saveMock.mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+    fetchMock.mockRejectedValue(new Error('server offline'))
+    const { store } = createTestStore(makeContract(), '"etag-1"')
+    store.choose('density', 'compact')
+
+    await expect(store.flush()).resolves.toBeUndefined()
+    expect(store.saveError).toContain('Could not reload')
+    expect(store.contract?.choices.density.id).toBe('compact')
+  })
+
+  it('clears the merge error after a later successful save', async () => {
+    saveMock
+      .mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+      .mockResolvedValue({ etag: '"etag-2"' })
+    fetchMock.mockResolvedValue({ contract: null, etag: null })
+    const { store } = createTestStore(makeContract(), '"etag-1"')
+    store.choose('density', 'compact')
+    await store.flush()
+    expect(store.saveError).toContain('removed on disk')
+
+    await store.flush()
+    expect(store.saveError).toBeNull()
+  })
+})
+
+describe('late edits during the merged save', () => {
+  it('keeps a control changed while the merged save is in flight', async () => {
+    const serverContract = makeContract({ project: { name: 'server-copy' } })
+    fetchMock.mockResolvedValue({ contract: serverContract, etag: '"server-etag"' })
+
+    let resolveMerged: (() => void) | undefined
+    saveMock
+      .mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveMerged = () => resolve({ etag: '"merged-etag"' })
+          })
+      )
+      .mockResolvedValue({ etag: '"follow-up-etag"' })
+
+    const { store } = createTestStore(makeContract(), '"stale-etag"')
+    store.choose('typography', 'grotesk-pair')
+    const pending = store.flush()
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(2))
+
+    store.choose('density', 'compact')
+    resolveMerged?.()
+    await pending
+
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(3))
+    const followUp = saveMock.mock.calls[2]?.[0]
+    expect(followUp?.choices.typography.id).toBe('grotesk-pair')
+    expect(followUp?.choices.density.id).toBe('compact')
+    expect(store.contract?.choices.density.id).toBe('compact')
+  })
+})
+
+
+describe('re-edited control during the merged save', () => {
+  it('keeps the newer value of an already changed category', async () => {
+    const serverContract = makeContract({ project: { name: 'server-copy' } })
+    fetchMock.mockResolvedValue({ contract: serverContract, etag: '"server-etag"' })
+
+    let resolveMerged: (() => void) | undefined
+    saveMock
+      .mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveMerged = () => resolve({ etag: '"merged-etag"' })
+          })
+      )
+      .mockResolvedValue({ etag: '"follow-up-etag"' })
+
+    const { store } = createTestStore(makeContract(), '"stale-etag"')
+    store.choose('typography', 'grotesk-pair')
+    const pending = store.flush()
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(2))
+
+    store.choose('typography', 'editorial-pair')
+    resolveMerged?.()
+    await pending
+
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(3))
+    expect(store.contract?.choices.typography.id).toBe('editorial-pair')
+    expect(saveMock.mock.calls[2]?.[0].choices.typography.id).toBe('editorial-pair')
+  })
+})
+
+
+describe('revert during the merged save', () => {
+  it('keeps a control reverted to its baseline value', async () => {
+    const serverContract = makeContract({ project: { name: 'server-copy' } })
+    fetchMock.mockResolvedValue({ contract: serverContract, etag: '"server-etag"' })
+
+    let resolveMerged: (() => void) | undefined
+    saveMock
+      .mockRejectedValueOnce(new ApiError(412, 'Contract changed on disk'))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveMerged = () => resolve({ etag: '"merged-etag"' })
+          })
+      )
+      .mockResolvedValue({ etag: '"follow-up-etag"' })
+
+    const { store } = createTestStore(makeContract(), '"stale-etag"')
+    store.choose('typography', 'grotesk-pair')
+    const pending = store.flush()
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(2))
+
+    store.choose('typography', 'public-sans')
+    resolveMerged?.()
+    await pending
+
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalledTimes(3))
+    expect(store.contract?.choices.typography.id).toBe('public-sans')
+    expect(saveMock.mock.calls[2]?.[0].choices.typography.id).toBe('public-sans')
   })
 })
