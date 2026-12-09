@@ -1,6 +1,6 @@
 {
   "name": "@sp-labs/design-cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "bin": {
     "sp-design": "./dist/bin.js"
