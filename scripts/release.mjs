@@ -209,27 +209,48 @@ function commandAvailable(command) {
   return result.status === 0
 }
 
+async function readLatestVersion(name) {
+  const response = await fetch(
+    `https://registry.npmjs.org/${encodeURIComponent(name)}/latest?ts=${Date.now()}`
+  )
+  if (!response.ok) {
+    return null
+  }
+  const payload = await response.json()
+  return payload.version
+}
+
 async function verifyRegistry(tag) {
   const packages = publicPackages()
   log('\n== npm verification ==')
+  const mismatched = []
   let staged = false
   for (const entry of packages) {
-    const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(entry.name)}/latest`)
-    if (!response.ok) {
-      log(`✖ ${entry.name}: not found on npm (HTTP ${response.status})`)
-      continue
+    let version = await readLatestVersion(entry.name)
+    // The registry can serve stale metadata for a short time after a publish.
+    for (let attempt = 0; attempt < 12 && version !== entry.version; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10000))
+      version = await readLatestVersion(entry.name)
     }
-    const payload = await response.json()
-    const marker = payload.version === entry.version ? '✓' : '✖'
-    log(`${marker} ${entry.name}: ${payload.version} (expected ${entry.version})`)
-    if (payload.version === '0.0.0-stage') {
+    const marker = version === entry.version ? '✓' : '✖'
+    log(`${marker} ${entry.name}: ${version ?? 'not found'} (expected ${entry.version})`)
+    if (version === '0.0.0-stage') {
       staged = true
+    }
+    if (version !== entry.version && version !== '0.0.0-stage') {
+      mismatched.push(entry.name)
     }
   }
   if (staged) {
     log('\nOne or more packages are staged and need a human approval with 2FA:')
     log('  https://www.npmjs.com/org/sp-labs')
     log('After approval, verify with: pnpm release:verify')
+    process.exitCode = 1
+    return
+  }
+  if (mismatched.length > 0) {
+    log('\nThe registry still shows older versions for: ' + mismatched.join(', '))
+    log('The publish may still be propagating. Re-run: pnpm release:verify')
     process.exitCode = 1
     return
   }
